@@ -210,6 +210,33 @@ input.nm{font:inherit;font-size:28px;padding:8px 14px;width:360px;border:2px sol
 .tform select,.tform input{width:100%;height:66px;box-sizing:border-box;margin:0;font-family:var(--f-ui);font-size:30px;padding:0 18px;border:3px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);outline:none}
 .tform input::placeholder{color:#b8a888}.tform select:focus,.tform input:focus{border-color:var(--red)}
 .tgo{display:block;width:100%;margin:6px 0 0;font-size:36px;padding:12px 0}
+.rchip{display:inline-block;color:#fff8ea;font-family:var(--f-ui);font-weight:400;padding:2px 12px;border-radius:8px;font-size:.9em;vertical-align:1px}
+.rolecard{position:absolute;left:50%;top:250px;transform:translateX(-50%);z-index:46;background:#fffaf0;border:4px solid #2b2833;box-shadow:6px 6px 0 #2b2833;padding:18px 30px;text-align:center;min-width:760px;transition:opacity .6s,transform .6s;pointer-events:none}
+.rolecard.out{opacity:0;transform:translate(-50%,-20px)}.rolecard .rt{font-family:var(--f-ui);font-size:44px}.rolecard .rd{font-size:26px;margin:6px 0 12px;color:#5a4a30}
+.rolecard .rteam{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;font-size:22px}.rolecard .rm .rchip{font-size:18px}
+#myrole{font-family:var(--f-ui);font-size:26px}
+.scribe{max-width:1100px;text-align:center}.scribe textarea{width:100%;height:120px;font-family:var(--f-src);font-size:30px;padding:14px;border:3px solid var(--line);border-radius:12px;background:var(--paper);box-sizing:border-box;resize:none}
+.sc-wrap{display:flex;flex-direction:column;align-items:center;gap:16px}
+.sc-book{display:flex;flex-direction:row-reverse;height:640px;filter:drop-shadow(8px 8px 0 #2b2833);animation:scOpen .9s cubic-bezier(.2,1,.3,1) both;transform-origin:center}
+@keyframes scOpen{from{transform:scaleX(.08) translateY(30px);opacity:0}to{transform:none;opacity:1}}
+.sc-page{width:648px;height:100%;box-sizing:border-box;padding:26px;background:#efe2bf;background-image:radial-gradient(rgba(120,90,40,.10) 1px,transparent 1.4px),radial-gradient(rgba(120,90,40,.07) 1px,transparent 1.2px);background-size:7px 9px,11px 13px;border:4px solid #2b2833}
+.sc-r{border-left:none}.sc-l{border-right:none;animation:scFlip 1s .2s both;transform-origin:right}
+@keyframes scFlip{from{transform:perspective(1400px) rotateY(-80deg)}to{transform:none}}
+.sc-frame{height:100%;box-sizing:border-box;border:3px solid #9b3a2a;outline:1.5px solid #9b3a2a;outline-offset:3px;display:flex;flex-direction:row-reverse;gap:0;padding:6px 4px;background-image:repeating-linear-gradient(to left,transparent 0 55px,rgba(155,58,42,.55) 55px 57px)}
+.sc-empty{background-image:repeating-linear-gradient(to left,transparent 0 55px,rgba(155,58,42,.55) 55px 57px)}
+.sc-spine{width:48px;background:#e6d6ae;border-top:4px solid #2b2833;border-bottom:4px solid #2b2833;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-family:var(--f-src);color:#9b3a2a;font-size:22px;writing-mode:vertical-rl}
+.sc-spine i{width:26px;height:26px;background:#9b3a2a;clip-path:polygon(0 0,100% 0,100% 60%,50% 100%,0 60%)}.sc-spine i.dn{transform:rotate(180deg)}.sc-spine b{font-weight:400}
+.sc-head{writing-mode:vertical-rl;font-family:var(--f-src);font-size:26px;color:#2b2318;padding:8px 4px;width:46px;box-sizing:border-box;line-height:1.05;flex:0 0 auto}.sc-head small{font-size:15px;color:#7a5a3a}
+.sc-col{writing-mode:vertical-rl;font-family:var(--f-src);color:#231b12;font-size:24px;line-height:57px;padding-top:10px;letter-spacing:.02em;flex:0 0 auto;max-height:100%}
+.sc-hd{display:block;font-size:20px}.sc-frame{overflow:hidden}
+.sc-col .sc-date{color:#7a5a3a}.sc-col .sc-room{color:#9b3a2a}
+.sc-col .sc-by{display:inline-block;margin-top:14px;font-size:18px;color:#9b3a2a;border:2px solid #9b3a2a;padding:4px 2px;border-radius:4px}
+.sc-text .ink{animation:ink .35s both}@keyframes ink{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:none}}
+.sc-live .sc-text::after{content:'';display:inline-block;width:20px;height:3px;background:#9b3a2a;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.sc-input{display:flex;gap:14px;align-items:center;background:#fffaf0;border:4px solid #2b2833;box-shadow:5px 5px 0 #2b2833;padding:12px 16px}
+.sc-input input{width:780px;font-family:var(--f-src);font-size:28px;padding:10px 14px;border:3px solid var(--line);border-radius:10px;background:var(--paper);outline:none}.sc-input input:focus{border-color:var(--red)}
+.sc-cap{font-family:var(--f-ui);font-size:30px;color:#f3e3b8}
 </style>
 </head>
 <body>
@@ -933,7 +960,7 @@ let inv = {wood:0,stone:0,iron:0,coal:0,sword:false,stonePick:false,ironPick:fal
 
 function setHud(){
   $('#hRoom').textContent = R ? `${R.def.id}. ${R.def.name}` : '국권의 집';
-  $('#hSub').textContent = (R ? R.def.sub+' · ' : '') + (MP.base ? `${S.team} · 👑 ${leaderName()}` : '');
+  $('#hSub').innerHTML = (R ? R.def.sub+' · ' : '') + (MP.base ? `${S.team} · 👑 ${leaderName()}` : '') + (R&&myRole()? ` · 나: ${roleChip(myRole())}` : '');
   const hn=Math.max(0,Math.ceil(P.hp/2)); $('#hp').innerHTML = Array.from({length:5},(_,i)=>spImg(i<hn?'heart':'heart0',3)).join('');
   const t = [];
   t.push(`${spImg('stick',2)} ${inv.wood} &nbsp;${spImg('pebble',3)} ${inv.stone} &nbsp;${spImg('coal',2)} ${inv.coal} &nbsp;${spImg('iron',3)} ${inv.iron}`);
@@ -1013,7 +1040,7 @@ function joinTeam(cls,team,name,L){
   let first=true;
   MP.unsub.push(NET.onValue(`${MP.base}/members`, v=>{ MP.members=v||{};
     if(first){ first=false; const dup=Object.entries(MP.members).find(([u2,m])=>u2!==NET.uid&&m&&m.on&&normName(m.n||'')===name); if(dup){ leaveTeam(); toast(`<b>${name}</b>은(는) 이미 다른 기기로 들어와 있어요.`,true); return; } }
-    computeHost(); if(S.phase==='lobby') renderLobby(); setHud(); }));
+    computeHost(); hostFillRoles(); if(S.phase==='lobby') renderLobby(); setHud(); }));
   MP.unsub.push(NET.onValue(`${MP.base}/game`, g=>onGame(g)));
   showLobby();
 }
@@ -1040,7 +1067,7 @@ function startGameFlow(){
       const crew={}; onlineMembers().forEach(([u,m])=>{ if(u===NET.uid||m.r) crew[u]=true; });
       const old=MP.att; const att=Date.now().toString(36);
       if(old) NET.remove(`${MP.base}/a/${old}`);
-      NET.set(`${MP.base}/game`,{att,at:NET.TS,crew}); return;
+      NET.set(`${MP.base}/game`,{att,at:NET.TS,crew,roles:assignRoles(Object.keys(crew))}); return;
     }
     const [u,m]=notReady[0];
     $('#lpop').innerHTML=`<div class="lpop"><div style="font-size:30px;margin-bottom:14px"><b>${m.n}</b>이(가) 아직 준비완료를 누르지 않았어요.</div><button class="alt" id="lpW" style="font-size:28px">${m.n} 기다리기</button> <button class="ok" id="lpS" style="font-size:28px">${m.n} 없이 시작하기</button></div>`;
@@ -1052,9 +1079,9 @@ function startGameFlow(){
 /* ---------- 게임 세션 ---------- */
 function resetLocal(){ S.ri=0; S.carry=[]; S.dead=[]; S.log=[]; R=null; BT=null; MP.q=[]; MP.buf={}; MP.applied=-1; MP.nextSeq=0; MP.rkSeen=new Set(); MP.reqQ=[]; MP.others={}; inv={wood:0,stone:0,iron:0,coal:0,sword:false,stonePick:false,ironPick:false,torch:0}; }
 function onGame(g){
-  MP.game=g;
+  MP.game=g; MP.roles=(g&&g.roles)||{};
   if(!g){ if(MP.att){ MP.gUnsub&&MP.gUnsub.forEach(f=>f()); MP.att=null; resetLocal(); } if(S.phase!=='lobby') showLobby(); else renderLobby(); return; }
-  if(g.att===MP.att) return;
+  if(g.att===MP.att){ hostFillRoles(); return; }
   MP.gUnsub&&MP.gUnsub.forEach(f=>f()); resetLocal(); MP.att=g.att; MP.crew=g.crew||{};
   MP.waiting = !MP.crew[NET.uid]; MP.waitRi = 0;
   MP.gUnsub=[
@@ -1092,6 +1119,7 @@ function evReady(ev){
     case 'npcNext': if(!$('#nx') && window.TYPEFIN) TYPEFIN(); return !!$('#nx');
     case 'bt': return !!(BT && $('#bt') && (ev.a==='go' ? $('#btGo') : $('#btPlay') && !$('#btPlay').hidden));
     case 'carry': return S.phase==='carry';
+    case 'log': return S.phase==='scribe';
     case 'spDone': return S.phase==='special' && R && R.spWait;
     default: return !!R;
   }
@@ -1117,6 +1145,7 @@ function applyEv(ev){
     case 'spDone': finishSpecial(); break;
     case 'bt': if(ev.a==='go') btGo(); else if(ev.a==='judge') btJudge(ev.v); else if(ev.a==='throw') btThrow(ev.v); else if(ev.a==='next') btNext(); break;
     case 'carry': applyCarry(ev.pick); break;
+    case 'log': applyLog(ev); break;
   }
 }
 /* ---------- 위치 · 적 동기화 ---------- */
@@ -1147,7 +1176,7 @@ function drawOthers(){
   for(const u in MP.others){ const o=MP.others[u]; if(!R||o.ri!==R.i||!(MP.members[u]||{}).on) continue;
     dspr((o.w&&Math.floor(R.tick*6)%2)?'yu2':'yu1',o.x,o.y+20,4,o.f<0,1);
     if(o.sw){ const ang=Math.sin(R.tick*22)*.9; ctx.save(); ctx.translate(o.x+o.f*34,o.y-2); ctx.rotate(ang*o.f); ctx.imageSmoothingEnabled=false; const im=IMG['pickaxe'+(o.f<0?'_L':'')]; ctx.drawImage(im,-im.width*1.5,-im.height*3,im.width*3,im.height*3); ctx.restore(); }
-    nameTag(o.x,o.y-58,nameOf(u)+(u===MP.host?' 👑':''),false); }
+    nameTag(o.x,o.y-58,nameOf(u)+(u===MP.host?' 👑':'')+(roleOf(u)?' · '+roleOf(u):''),false); }
 }
 function nameTag(x,y,t,mine){ ctx.font='400 22px "Do Hyeon","Gowun Dodum",sans-serif'; const w=ctx.measureText(t).width+16; ctx.fillStyle=mine?'#b8402f':'rgba(43,40,51,.78)'; rr(x-w/2,y-14,w,28,8); ctx.fill(); ctx.fillStyle='#fff8ea'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(t,x,y+1); }
 function lerpNet(dt){
@@ -1156,6 +1185,70 @@ function lerpNet(dt){
   if(!isLeader()&&R) for(const e of R.enemies){ if(e.tx==null) continue; e.x+=(e.tx-e.x)*Math.min(1,dt*5); e.y+=(e.ty-e.y)*Math.min(1,dt*5); }
 }
 
+/* ---------- 역할 ---------- */
+const ROLES=['채굴꾼','대장장이','감시병','변론가','서기'];
+const ROLE_DESC={'채굴꾼':'질문의 답이 되는 사료 어절을 캐요','대장장이':'나무·돌·석탄·철을 캐서 제작대(E)에서 칼·곡괭이·횃불을 만들어요','감시병':'해태와 병사를 공격(J)하고 횃불(T)을 놓아요','변론가':'논쟁 배틀에서 답을 골라요','서기':'방이 무너지면 이 방에서 일어난 일을 실록처럼 한 줄로 남겨요'};
+const ROLE_COLOR={'채굴꾼':'#b8402f','대장장이':'#8a5a2b','감시병':'#2f5d7d','변론가':'#6b3fa0','서기':'#2f7d5b'};
+const SPEAK=r=>r==='변론가'||r==='서기';
+function levelOf(name){ if(MP.cls==='99'||!ROSTER) return '상'; const r=ROSTER.find(x=>normName(x[0])===normName(name||'')); return r?r[2]:'하'; }
+function bestRoles(list,prev){
+  const n=list.length; if(!n) return [];
+  if(n>7) return list.map((_,i)=>{ let r=ROLES[(i+(prev?2:0))%5]; if(SPEAK(r)&&list[i].lv==='하') r='채굴꾼'; if(prev&&prev[i]===r) r=r==='채굴꾼'?'대장장이':'채굴꾼'; return r; });
+  const elig=(lv,r)=> !SPEAK(r) || lv!=='하';
+  let bs=-1e9, ba=null; const total=Math.pow(5,n);
+  for(let c=0;c<total;c++){
+    let x=c, ok=true; const a=[];
+    for(let i=0;i<n;i++){ const r=ROLES[x%5]; x=Math.floor(x/5); if(!elig(list[i].lv,r)||(prev&&prev[i]===r)){ ok=false; break; } a.push(r); }
+    if(!ok) continue;
+    const cnt=r=>a.filter(z=>z===r).length;
+    let s=new Set(a).size*100 - (Math.max(0,cnt('변론가')-1)+Math.max(0,cnt('서기')-1))*30;
+    a.forEach((r,i)=>{ if(SPEAK(r)&&list[i].lv==='상') s+=4; if(prev&&list[i].lv!=='하'&&SPEAK(r)!==SPEAK(prev[i])) s+=2; });
+    if(cnt('채굴꾼')>1) s+=1; if(cnt('변론가')) s+=10; if(cnt('서기')) s+=10;
+    if(s>bs){ bs=s; ba=a; }
+  }
+  return ba || list.map((_,i)=>prev&&prev[i]==='채굴꾼'?'대장장이':'채굴꾼');
+}
+function assignRoles(uids){
+  const list=uids.map(u=>({u,lv:levelOf((MP.members[u]||{}).n)})).sort((a,b)=>a.u<b.u?-1:1);
+  const A=bestRoles(list,null), B=bestRoles(list,A); const out={};
+  list.forEach((m,i)=>out[m.u]=[A[i],B[i],0]); return out;
+}
+function roleOf(u,ri){ const r=(MP.roles||{})[u]; if(!r) return null; const k=ri==null?S.ri:ri; return r[2]<=k ? r[k%2] : null; }
+const myRole=()=>roleOf(NET.uid);
+function holders(role){ return onlineMembers().filter(([u])=>roleOf(u)===role).map(([u,m])=>m.n); }
+function canDo(role){ if(!MP.att) return true; if(myRole()===role) return true; if(holders(role).length) return false;
+  if(SPEAK(role)){ const ok=onlineMembers().filter(([u,m])=>levelOf(m.n)!=='하'); if(ok.length) return levelOf(MP.name)!=='하'; }
+  return true; }
+function vacantWho(role){ if(SPEAK(role)){ const ok=onlineMembers().filter(([u,m])=>levelOf(m.n)!=='하').map(([u,m])=>m.n); if(ok.length) return ok; } return null; }
+let denyT=0;
+function roleOnly(role){ if(canDo(role)) return true; const now=performance.now(); if(now-denyT>1400){ denyT=now; const h=holders(role); toast(h.length?`이건 <b>${role}</b> ${h.join('·')}의 일이에요.`:`이 방에는 ${role}이(가) 없어서 ${vacantWho(role).join('·')}이(가) 대신해요.`,true); } return false; }
+function hostFillRoles(){
+  if(!isLeader()||!MP.att||!MP.game) return; const roles=MP.roles||{};
+  onlineMembers().forEach(([u,m])=>{ if(roles[u]) return;
+    const from=S.phase==='house'?S.ri:S.ri+1; const lv=levelOf(m.n); const pick=k=>{
+      const have=new Set(onlineMembers().map(([v])=>{ const r=roles[v]; return r&&r[2]<=from+k?r[(from+k)%2]:null; }));
+      const free=ROLES.filter(r=>!have.has(r)&&(!SPEAK(r)||lv!=='하')); return free[0]||'채굴꾼'; };
+    let a=pick(0), b=pick(1); if(a===b) b=a==='채굴꾼'?'대장장이':'채굴꾼';
+    const arr=[]; arr[from%2]=a; arr[(from+1)%2]=b; arr[2]=from; roles[u]=arr;
+    NET.set(`${MP.base}/game/roles/${u}`, arr);
+  });
+}
+function roleChip(r){ return r?`<span class="rchip" style="background:${ROLE_COLOR[r]}">${r}</span>`:''; }
+function showRoleIntro(){
+  const r=myRole(); if(!r||!MP.att) return;
+  const team=onlineMembers().map(([u,m])=>`<span class="rm">${m.n} ${roleChip(roleOf(u))}</span>`).join('');
+  const el=document.createElement('div'); el.className='rolecard'; el.innerHTML=`<div class="rt">이번 방에서 나는 ${roleChip(r)}</div><div class="rd">${ROLE_DESC[r]}</div><div class="rteam">${team}</div>`;
+  $('#stage').appendChild(el); setTimeout(()=>el.classList.add('out'),FAST?50:5200); setTimeout(()=>el.remove(),FAST?400:6000);
+}
+
+/* ---------- 사초 (실록 모양) ---------- */
+const SACHO_DATE=['고종 31년 갑오','고종 31년 갑오','고종 32년 을미','고종 33년 병신','광무 9년 을사'];
+function sachoBook(ri, entries){
+  // entries: [{date, room, text, by, live}] 오른쪽 면부터 세로로, 한 면에 3칸
+  const col=e=>`<div class="sc-col${e.live?' sc-live':''}"><span class="sc-hd"><span class="sc-date">${e.date}</span> <span class="sc-room">${e.room}</span></span><span class="sc-text"${e.live?' id="scLive"':''}>${e.text?String(e.text).replace(/[<>&]/g,''):''}</span>${e.by?`<span class="sc-by">서기 ${e.by}</span>`:''}</div>`;
+  const R1=entries.slice(0,3), L1=entries.slice(3);
+  return `<div class="sc-book"><div class="sc-page sc-r"><div class="sc-frame"><div class="sc-head">國權之家 史草</div>${R1.map(col).join('')}</div></div><div class="sc-spine"><i></i><b>史草</b><i class="dn"></i></div><div class="sc-page sc-l"><div class="sc-frame">${L1.map(col).join('')}</div></div></div>`;
+}
 /* ---------- title / house ---------- */
 /* ---------- 반 QR · 명단 ---------- */
 const QR = (()=>{ const m=location.hash.match(/c=(\d+)&k=([\w-]+)/); return m?{cls:m[1],key:m[2]}:null; })();
@@ -1294,7 +1387,7 @@ function typeText(el, text, done){
   if(FAST) finish();
 }
 function beginMining(at){
-  ov.innerHTML=''; S.phase='play'; R.step='mining'; R.t0=at||NET.now(); if(R.npc) R.npc.st='leave'; R.showSrc=true; R.blink=1.6; sfx.ok();
+  ov.innerHTML=''; S.phase='play'; R.step='mining'; R.t0=at||NET.now(); if(!MP.waiting) showRoleIntro(); if(R.npc) R.npc.st='leave'; R.showSrc=true; R.blink=1.6; sfx.ok();
   R.tmr = 0;
   // opening enemies
   if(isLeader()){ spawn('tae'); spawn('tae'); if(R.def.soldiers) spawn('sol'); }
@@ -1383,10 +1476,10 @@ function openBattle(){
   const bt=$('#bt'); void bt.offsetWidth; bt.classList.add('play');
   const st=`나는 ${who}${ga==='이'?'이오':'요'}. 내 말이 틀렸다면 사료로 증명해 보시오!`;
   const el=$('#btStance'); let k=0; clearInterval(BT.tw); BT.tw=setInterval(()=>{ k+=2; el.textContent=st.slice(0,k); if(k>=st.length) clearInterval(BT.tw); },40);
-  $('#btGo').onclick=()=>{ if(!leaderOnly()) return; act({t:'bt',a:'go'}); };
-  $('#btLie').onclick=()=>{ if(!leaderOnly()) return; act({t:'bt',a:'judge',v:false}); }; $('#btTrue').onclick=()=>{ if(!leaderOnly()) return; act({t:'bt',a:'judge',v:true}); };
-  $('#btNext').onclick=()=>{ if(!leaderOnly()) return; $('#btNext').disabled=true; act({t:'bt',a:'next'}); };
-  $('#btGo').insertAdjacentHTML('beforebegin', `<span class="muted" style="margin-right:14px">👑 ${isLeader()?'조장인 내가 답해요':'조장 '+leaderName()+'이(가) 답해요'}</span>`);
+  $('#btGo').onclick=()=>{ if(!roleOnly('변론가')) return; act({t:'bt',a:'go'}); };
+  $('#btLie').onclick=()=>{ if(!roleOnly('변론가')) return; act({t:'bt',a:'judge',v:false}); }; $('#btTrue').onclick=()=>{ if(!roleOnly('변론가')) return; act({t:'bt',a:'judge',v:true}); };
+  $('#btNext').onclick=()=>{ if(!roleOnly('변론가')) return; $('#btNext').disabled=true; act({t:'bt',a:'next'}); };
+  $('#btGo').insertAdjacentHTML('beforebegin', `<span class="muted" style="margin-right:14px">${canDo('변론가')?'변론가로 내가 답해요':'변론가 '+(holders('변론가').length?holders('변론가'):vacantWho('변론가')).join('·')+'이(가) 답해요'}</span>`);
   if(FAST) btGo();
 }
 function btGo(){ clearInterval(BT.tw); $('#btIntro').hidden=true; $('#btPlay').hidden=false; btRender(); }
@@ -1399,7 +1492,7 @@ function btRender(){
   ['#btLie','#btTrue'].forEach(id=>{ $(id).classList.remove('on'); $(id).disabled=false; });
   $('#btStep').textContent='① 이 말은 사실일까요? 먼저 판단하세요.';
   const w=$('#btCards'); w.innerHTML=''; w.classList.add('locked');
-  t.opts.forEach((o,i)=>{ const b=document.createElement('button'); b.className='cardbtn'; b.textContent=o; b.disabled=true; b.onclick=()=>{ if(!leaderOnly()) return; act({t:'bt',a:'throw',v:i}); }; w.appendChild(b); });
+  t.opts.forEach((o,i)=>{ const b=document.createElement('button'); b.className='cardbtn'; b.textContent=o; b.disabled=true; b.onclick=()=>{ if(!roleOnly('변론가')) return; act({t:'bt',a:'throw',v:i}); }; w.appendChild(b); });
 }
 function btJudge(v){
   if(BT.lock) return; BT.judge=v;
@@ -1463,24 +1556,47 @@ function endRoom(){
   const next=()=>{ if(S.ri+1>=ROOMS.length) ending(); else { S.ri++; showHouse(); } };
   ov.innerHTML = `<div class="full" style="background:#000"><div style="font-family:'Do Hyeon';font-size:64px;color:#c45a44">${r.def.name}이(가) 무너졌다</div></div>`;
   R.carryOpts=c; R.carryNext=next;
-  setTimeout(()=>{
+  setTimeout(()=>scribeStep(r), D(1800));
+}
+function sachoEntries(){ return S.log.filter(l=>l.scribe).map((l,i)=>({date:l.date,room:l.room,text:l.scribe,by:l.by})); }
+function scribeStep(r){
+  S.phase='scribe'; const mine=canDo('서기'); const who=holders('서기').length?holders('서기'):(vacantWho('서기')||[]);
+  const l=S.log[S.log.length-1]; l.date=SACHO_DATE[r.i]||'';
+  ov.innerHTML = `<div class="full shade"><div class="sc-wrap"><div class="sc-cap">${r.def.name}이(가) 무너졌다. ${mine?'서기인 내가 이 방의 일을 사초에 남겨요.':`서기 <b>${who.join('·')}</b>이(가) 붓을 들었다…`}</div>
+    ${sachoBook(r.i, sachoEntries().concat([{date:l.date,room:r.def.name,text:'',live:true}]))}
+    ${mine?`<div class="sc-input"><input id="scTx" maxlength="40" placeholder="예) ○○이 ~하였다." autocomplete="off"><button class="ok" id="scGo" style="font-size:30px;padding:10px 30px" disabled>사초에 남기기</button></div>`:''}</div></div>`;
+  if(mine){ const tx=$('#scTx'); tx.oninput=()=>{ $('#scLive').textContent=tx.value; $('#scGo').disabled=tx.value.trim().length<5; }; tx.onkeydown=e=>{ if(e.key==='Enter'&&!$('#scGo').disabled) $('#scGo').click(); e.stopPropagation(); };
+    $('#scGo').onclick=()=>{ if(!roleOnly('서기')) return; $('#scGo').disabled=true; tx.disabled=true; act({t:'log',ri:r.i,text:tx.value.trim().slice(0,40)}); }; if(!FAST) setTimeout(()=>tx.focus(),900); }
+}
+function applyLog(ev){
+  const l=S.log[S.log.length-1]; if(l){ l.scribe=ev.text; l.by=nameOf(ev.u); }
+  const c=R.carryOpts, next=R.carryNext; S.phase='scribed';
+  const el=$('#scLive'); const txt=String(ev.text).replace(/[<>&]/g,'');
+  if(el && !FAST){ el.innerHTML=''; el.parentElement.classList.remove('sc-live'); const ch=[...txt]; let i=0;
+    const tm=setInterval(()=>{ if(i>=ch.length){ clearInterval(tm); el.insertAdjacentHTML('afterend',`<span class="sc-by">서기 ${nameOf(ev.u)}</span>`); setTimeout(()=>afterScribe(c,next),1600); return; } el.insertAdjacentHTML('beforeend',`<span class="ink">${ch[i]}</span>`); i++; },70);
+    tone(300,240,.2,'sine',.05);
+  } else afterScribe(c,next);
+}
+function afterScribe(c,next){
+  {
     if(S.ri+1>=ROOMS.length){ S.carry=[]; ending(); return; }
     if(c.length<=2){ S.carry=c; next(); return; }
     S.phase='carry'; const pick=new Set();
     ov.innerHTML = `<div class="full shade"><h2 style="font-size:44px;color:var(--gold)">다음 방으로 가져갈 것 2개</h2><div id="cp" style="display:flex;flex-wrap:wrap;gap:14px;justify-content:center;max-width:1300px;margin:18px 0">${c.map((x,i)=>`<button class="alt" data-i="${i}" style="font-size:34px;border:3px solid var(--line)">${x.label}</button>`).join('')}</div><button id="cpGo" class="ok" style="font-size:34px;padding:12px 44px" disabled>가져가기</button>${isLeader()?'':`<div style="font-size:24px;color:#f3e3b8;margin-top:12px">👑 조장 ${leaderName()}이(가) 고르는 중…</div>`}</div>`;
     document.querySelectorAll('#cp button').forEach(b=> b.onclick=()=>{ if(!leaderOnly()) return; const i=+b.dataset.i; if(pick.has(i)){ pick.delete(i); b.style.borderColor='var(--line)'; b.style.background=''; } else if(pick.size<2){ pick.add(i); b.style.borderColor='var(--red)'; b.style.background='#f1d6b8'; } $('#cpGo').disabled = pick.size!==2; });
     $('#cpGo').onclick=()=>{ if(!leaderOnly()) return; $('#cpGo').disabled=true; act({t:'carry',pick:[...pick]}); };
-  }, D(1800));
+  }
 }
 function applyCarry(pick){ const c=R.carryOpts, next=R.carryNext; S.carry=pick.map(i=>c[i]).filter(Boolean); next();
 }
 function ending(){
   S.phase='end'; R=null; $('#sentlist').innerHTML=''; $('#qcard').innerHTML=''; $('#tip').textContent='';
   const days = ['갑오','을미','병신','정유','을사'];
-  const lines = S.log.map((l,i)=>`<p>${l.room}에서 사료 ${l.mined}어절을 캐어 문제 ${l.qOk}/${l.qTot}을 풀었고, 역전재판에서 이의 ${l.objections}번을 물렸으며, ${l.timeout?'시간이 다하여':'일을 마치자'} 방이 무너졌다.</p>`).join('');
-  ov.innerHTML = `<div class="full" style="background:#0a0806;overflow:auto;padding:30px"><h1 style="font-size:60px;color:#c45a44">국권의 집이 무너졌다</h1>
+  const lines = S.log.map((l,i)=>`<p><b>${l.room}</b> ${l.scribe?`「${l.scribe.replace(/[<>&]/g,'')}」 <span style="font-size:.75em;color:#9a8a6a">— 서기 ${l.by}</span>`:''}<br><span style="font-size:.75em;color:#9a8a6a">사료 ${l.mined}어절을 캐어 의뢰 ${l.qOk}/${l.qTot}을 풀었고, 논쟁에서 ${l.objections}번 밀렸으며, ${l.timeout?'시간이 다하여':'일을 마치자'} 방이 무너졌다.</span></p>`).join('');
+  ov.innerHTML = `<div class="full" style="background:#0a0806;overflow:auto;padding:30px;justify-content:flex-start;box-sizing:border-box"><h1 style="font-size:60px;color:#c45a44">국권의 집이 무너졌다</h1>
     <div class="vid">(여기에 붕괴 영상 1분 삽입)</div>
-    <div class="card rec-log" style="font-family:var(--f-src);font-size:24px;line-height:1.7"><div class="dh" style="font-size:30px;color:var(--red);margin-bottom:6px">${S.team} 사초 (서기의 기록)</div>${lines}</div>
+    <div class="sc-cap" style="margin-top:6px">${S.team}의 사초</div>${sachoBook(4, S.log.map(l=>({date:l.date||'',room:l.room,text:l.scribe||'(기록이 남지 않았다)',by:l.by})))}
+    <div class="card rec-log" style="font-size:20px;line-height:1.6;margin-top:18px">${lines}</div>
     <div style="color:#8c7f6e;font-size:22px">다음 시간: 강제 병합 · 의병 · 애국계몽</div>
     <button class="alt" id="again" style="background:#3a3025">처음으로</button></div>`;
   $('#again').textContent='모둠 대기실로'; $('#again').onclick = ()=>{ if(!leaderOnly()) return; NET.remove(`${MP.base}/game`); };
@@ -1507,14 +1623,14 @@ addEventListener('keydown',e=>{
   if(k==='enter' && S.phase==='play' && $('#ans')){ e.preventDefault(); $('#ans').focus(); return; }
   if((k==='e'||k==='escape') && S.phase==='craft'){ ov.innerHTML=''; S.phase='play'; return; }
   if(S.phase==='play' && R && !MP.waiting){
-    if(k==='j') attack();
-    if(k==='e') toggleCraft();
-    if(k==='t') placeTorch();
-    if(DEBUG && k==='k'){ const si=curSi(); const q=si>=0&&activeQ(si); if(q&&!q.special) q.alts[0].forEach(b=>{ if(!b.gone&&!b.pending){ b.pending=performance.now(); act({t:'mine',b:R.blocks.indexOf(b)}); } }); }
+    if(k==='j' && roleOnly('감시병')) attack();
+    if(k==='e' && roleOnly('대장장이')) toggleCraft();
+    if(k==='t' && roleOnly('감시병')) placeTorch();
+    if(DEBUG && k==='k' && roleOnly('채굴꾼')){ const si=curSi(); const q=si>=0&&activeQ(si); if(q&&!q.special) q.alts[0].forEach(b=>{ if(!b.gone&&!b.pending){ b.pending=performance.now(); act({t:'mine',b:R.blocks.indexOf(b)}); } }); }
   }
 });
 addEventListener('keyup',e=>{ keys[kn(e)]=false; keys[e.key.toLowerCase()]=false; });
-cv.addEventListener('mousedown',()=>{ audio(); if(S.phase==='play') attack(); });
+cv.addEventListener('mousedown',()=>{ audio(); if(S.phase==='play' && !MP.waiting && roleOnly('감시병')) attack(); });
 
 function attack(){
   if(P.cd>0) return; P.cd=.35; P.swing=.2; sfx.hit();
@@ -1632,7 +1748,7 @@ function update(dt){
     // mining -> 사건 보내기
     const now=performance.now(); R.blocks.forEach(b=>{ if(b.pending&&now-b.pending>3000) b.pending=false; }); R.res.forEach(r=>{ if(r.pending&&now-r.pending>3000) r.pending=false; });
     const nb = R.step==='mining' ? (nearestBlock()||nearestRes()) : null;
-    if(keys[' '] && nb && !(P.stun>0)){
+    if(keys[' '] && nb && !(P.stun>0) && roleOnly(nb.type?'대장장이':'채굴꾼')){
       if(nb.type==='iron' && !(inv.stonePick||inv.ironPick)){ if(now-resMsgT>1500){ resMsgT=now; floater(nb.x+28,nb.y-14,'돌 곡괭이가 있어야 한다','#ffe27a'); } }
       else { const spd=nb.type?pickSpeed()*.5:pickSpeed(); if(mineTarget!==nb){ mineTarget=nb; mineT=0; } mineT+=dt; nb.prog = Math.min(1,mineT/spd);
         if(mineT>=spd){ nb.prog=0; mineTarget=null; mineT=0; if(nb.type){ const ri=R.res.indexOf(nb); if(nb.hp<=1) nb.pending=now; act({t:'res',r:ri}); } else { nb.pending=now; act({t:'mine',b:R.blocks.indexOf(nb)}); } } }
@@ -1734,7 +1850,7 @@ function draw(){
   // player
   const mv=R.walk||(keys['a']||keys['d']||keys['w']||keys['s']||keys['arrowleft']||keys['arrowright']||keys['arrowup']||keys['arrowdown']); dspr((mv&&Math.floor(R.tick*6)%2)?'yu2':'yu1',P.x,P.y+20,4,P.face<0,P.hurt>0?.5:1);
   { const sw=keys[' ']&&(nearestBlock()||nearestRes()); const ang=sw?Math.sin(R.tick*22)*.9:-.4; ctx.save(); ctx.translate(P.x+P.face*34,P.y-2); ctx.rotate(ang*P.face); ctx.imageSmoothingEnabled=false; const tk=inv.ironPick?'ironPick':'pickaxe'; const im=IMG[tk+(P.face<0?'_L':'')]; ctx.drawImage(im,-im.width*1.5,-im.height*3,im.width*3,im.height*3); ctx.restore(); }
-  if(MP.att&&!MP.waiting) nameTag(P.x,P.y-58,MP.name+(isLeader()?' 👑':''),true);
+  if(MP.att&&!MP.waiting) nameTag(P.x,P.y-58,MP.name+(isLeader()?' 👑':'')+(myRole()?' · '+myRole():''),true);
   if(P.swing>0){ ctx.strokeStyle='rgba(255,255,255,.85)'; ctx.lineWidth=6; ctx.beginPath(); const a=Math.atan2(P.fy,P.fx); ctx.arc(P.x,P.y,56,a-1,a+1); ctx.stroke(); }
   // NPC (달려와서 끼익 멈춤)
   if(R.npc){ const n=R.npc; let rot=0, bob=0, sc=5;
