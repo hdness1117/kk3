@@ -1040,7 +1040,7 @@ function joinTeam(cls,team,name,L){
   let first=true;
   MP.unsub.push(NET.onValue(`${MP.base}/members`, v=>{ MP.members=v||{};
     if(first){ first=false; const dup=Object.entries(MP.members).find(([u2,m])=>u2!==NET.uid&&m&&m.on&&normName(m.n||'')===name); if(dup){ leaveTeam(); toast(`<b>${name}</b>은(는) 이미 다른 기기로 들어와 있어요.`,true); return; } }
-    computeHost(); hostFillRoles(); if(S.phase==='lobby') renderLobby(); setHud(); }));
+    computeHost(); hostFillRoles(); if(S.phase==='lobby') renderLobby(); if(S.phase==='scribe' && R && R.scribeMine!==canDo('서기')) scribeStep(R); setHud(); }));
   MP.unsub.push(NET.onValue(`${MP.base}/game`, g=>onGame(g)));
   showLobby();
 }
@@ -1077,7 +1077,7 @@ function startGameFlow(){
   step();
 }
 /* ---------- 게임 세션 ---------- */
-function resetLocal(){ S.ri=0; S.carry=[]; S.dead=[]; S.log=[]; R=null; BT=null; MP.q=[]; MP.buf={}; MP.applied=-1; MP.nextSeq=0; MP.rkSeen=new Set(); MP.reqQ=[]; MP.others={}; inv={wood:0,stone:0,iron:0,coal:0,sword:false,stonePick:false,ironPick:false,torch:0}; }
+function resetLocal(){ S.entered=new Set(); S.logged=new Set(); S.carried=new Set(); S.ri=0; S.carry=[]; S.dead=[]; S.log=[]; R=null; BT=null; MP.q=[]; MP.buf={}; MP.applied=-1; MP.nextSeq=0; MP.rkSeen=new Set(); MP.reqQ=[]; MP.others={}; inv={wood:0,stone:0,iron:0,coal:0,sword:false,stonePick:false,ironPick:false,torch:0}; }
 function onGame(g){
   MP.game=g; MP.roles=(g&&g.roles)||{};
   if(!g){ if(MP.att){ MP.gUnsub&&MP.gUnsub.forEach(f=>f()); MP.att=null; resetLocal(); } if(S.phase!=='lobby') showLobby(); else renderLobby(); return; }
@@ -1108,33 +1108,50 @@ async function pumpHost(){
   }catch(e){ console.error(e); }
   MP.pumping=false;
 }
-function act(ev){ if(!MP.att) return; ev.u=NET.uid; NET.push(A('req'),ev); }
+function act(ev){ if(!MP.att) return; ev.u=NET.uid; if(ev.ri==null) ev.ri=R?R.i:S.ri; NET.push(A('req'),ev); }
 function leaderOnly(){ if(isLeader()) return true; toast(`조장 <b>${leaderName()}</b>이(가) 고를 수 있어요.`,true); return false; }
 
 /* ---------- 받은 사건을 순서대로 적용 ---------- */
-function evReady(ev){
+const ROOM_EV=new Set(['mine','res','regrow','craft','torch','drop','timeout']);
+const BT_PHASES=new Set(['hush','trial']);
+function evStale(ev){
+  const past = ev.ri!=null && ev.ri < S.ri, here = R && R.i===ev.ri;
+  if(ROOM_EV.has(ev.t)) return past;
   switch(ev.t){
-    case 'enter': return S.phase==='house';
-    case 'npcAns': if(!document.querySelector('#ch button[data-i]') && window.TYPEFIN) TYPEFIN(); return !!document.querySelector('#ch button[data-i]');
-    case 'npcNext': if(!$('#nx') && window.TYPEFIN) TYPEFIN(); return !!$('#nx');
-    case 'bt': return !!(BT && $('#bt') && (ev.a==='go' ? $('#btGo') : $('#btPlay') && !$('#btPlay').hidden));
+    case 'enter': return S.entered && S.entered.has(ev.ri);
+    case 'npcAns': return past || (here && ((R.npcAnswered??-1)>=ev.k || R.step==='mining'));
+    case 'npcNext': return past || (here && ((R.npcDone??-1)>=ev.k || R.step==='mining'));
+    case 'bt': return past || (here && ['silence','collapse','scribe','scribed','carry'].includes(S.phase));
+    case 'spDone': return past || (here && R.spDoneApplied);
+    case 'log': return S.logged && S.logged.has(ev.ri);
+    case 'carry': return S.carried && S.carried.has(ev.ri);
+  }
+  return false;
+}
+function evReady(ev){
+  if(evStale(ev)) return true;
+  switch(ev.t){
+    case 'enter': return S.phase==='house' && S.ri===ev.ri;
+    case 'npcAns': if(!R||R.i!==ev.ri||R.npcK!==ev.k) return false; if(!document.querySelector('#ch button[data-i]') && window.TYPEFIN) TYPEFIN(); return !!document.querySelector('#ch button[data-i]');
+    case 'npcNext': if(!R||R.i!==ev.ri||R.npcK!==ev.k||(R.npcAnswered??-1)<ev.k) return false; if(!$('#nx') && window.TYPEFIN) TYPEFIN(); return !!$('#nx');
+    case 'bt': return !!(R && R.i===ev.ri && BT && $('#bt') && (ev.a==='go' ? $('#btGo') : $('#btPlay') && !$('#btPlay').hidden));
     case 'carry': return S.phase==='carry';
     case 'log': return S.phase==='scribe';
-    case 'spDone': return S.phase==='special' && R && R.spWait;
-    default: return !!R;
+    case 'spDone': return S.phase==='special' && R && R.i===ev.ri && R.spWait;
+    default: return !!R && R.i===ev.ri;
   }
 }
 function pumpQ(){
   let n=0;
-  while(MP.q.length && n<60){ const ev=MP.q[0]; FAST = (ev.at||0) < NET.now()-4000; if(!evReady(ev)) break; MP.q.shift(); n++; try{ applyEv(ev); }catch(e){ console.error(e); } }
+  while(MP.q.length && n<60){ const ev=MP.q[0]; FAST = (ev.at||0) < NET.now()-4000; if(!evReady(ev)) break; MP.q.shift(); n++; if(evStale(ev)) continue; try{ applyEv(ev); }catch(e){ console.error(e); } }
   if(!MP.q.length) FAST=false;
 }
 function applyEv(ev){
   const me = ev.u===NET.uid;
   switch(ev.t){
-    case 'enter': if(MP.waiting){ if(FAST) MP.waitRi=ev.ri+1; else if(ev.ri>=MP.waitRi && (ev.ri>0||MP.waitRi>0)) MP.waiting=false; } enterRoomAnim(ev.ri); break;
-    case 'npcAns': react(ev.k, ev.i); break;
-    case 'npcNext': { const last=ev.k===R.def.npc.length-1; if(last) beginMining(ev.at); else npcScene(ev.k+1); break; }
+    case 'enter': (S.entered=S.entered||new Set()).add(ev.ri); if(MP.waiting){ if(FAST) MP.waitRi=ev.ri+1; else if(ev.ri>=MP.waitRi && (ev.ri>0||MP.waitRi>0)) MP.waiting=false; } enterRoomAnim(ev.ri); break;
+    case 'npcAns': R.npcAnswered=ev.k; react(ev.k, ev.i); break;
+    case 'npcNext': { R.npcDone=ev.k; const last=ev.k===R.def.npc.length-1; if(last) beginMining(ev.at); else npcScene(ev.k+1); break; }
     case 'mine': { const b=R.blocks[ev.b]; if(!b) break; b.pending=false; if(R.step!=='mining'||b.gone||b.miss||b.si!==curSi()) break; mineBlock(b, me, ev.u); break; }
     case 'res': { const r=R.res[ev.r]; if(!r) break; r.pending=false; if(R.step!=='mining'||r.hp<=0) break; mineRes(r, me, ev.at); break; }
     case 'regrow': { const r=R.res[ev.r]; if(r&&r.hp<=0){ r.hp=3; r.re=0; r.reSent=false; } break; }
@@ -1142,10 +1159,10 @@ function applyEv(ev){
     case 'torch': if(inv.torch>0){ inv.torch--; R.torches.push({x:ev.x,y:ev.y}); floater(ev.x,ev.y-24,`${nameOf(ev.u)} 횃불`,'#ffd27a'); setHud(); } break;
     case 'drop': inv[ev.it]+=ev.n; if(R) floater(ev.x,ev.y-20,`+${ev.n} ${{wood:'나무',stone:'돌',iron:'철'}[ev.it]}`,'#ffe9a8'); setHud(); if(S.phase==='craft') drawCraft(); break;
     case 'timeout': if(R.step==='mining'){ R.time=0; R.timedOut=true; R.step='timeout'; ov.innerHTML=''; S.phase='collapse'; collapse(true); } break;
-    case 'spDone': finishSpecial(); break;
-    case 'bt': if(ev.a==='go') btGo(); else if(ev.a==='judge') btJudge(ev.v); else if(ev.a==='throw') btThrow(ev.v); else if(ev.a==='next') btNext(); break;
-    case 'carry': applyCarry(ev.pick); break;
-    case 'log': applyLog(ev); break;
+    case 'spDone': R.spDoneApplied=true; finishSpecial(); break;
+    case 'bt': if(!BT) break; if(ev.a==='go'){ if($('#btIntro')&&$('#btIntro').hidden) break; btGo(); } else if(ev.a==='judge') btJudge(ev.v); else if(ev.a==='throw') btThrow(ev.v); else if(ev.a==='next') btNext(); break;
+    case 'carry': (S.carried=S.carried||new Set()).add(ev.ri); applyCarry(ev.pick); break;
+    case 'log': (S.logged=S.logged||new Set()).add(ev.ri); applyLog(ev); break;
   }
 }
 /* ---------- 위치 · 적 동기화 ---------- */
@@ -1176,7 +1193,7 @@ function drawOthers(){
   for(const u in MP.others){ const o=MP.others[u]; if(!R||o.ri!==R.i||!(MP.members[u]||{}).on) continue;
     dspr((o.w&&Math.floor(R.tick*6)%2)?'yu2':'yu1',o.x,o.y+20,4,o.f<0,1);
     if(o.sw){ const ang=Math.sin(R.tick*22)*.9; ctx.save(); ctx.translate(o.x+o.f*34,o.y-2); ctx.rotate(ang*o.f); ctx.imageSmoothingEnabled=false; const im=IMG['pickaxe'+(o.f<0?'_L':'')]; ctx.drawImage(im,-im.width*1.5,-im.height*3,im.width*3,im.height*3); ctx.restore(); }
-    nameTag(o.x,o.y-58,nameOf(u)+(u===MP.host?' 👑':'')+(roleOf(u)?' · '+roleOf(u):''),false); }
+    nameTag(o.x,o.y-58-(slotOf(u)%3)*28,nameOf(u)+(u===MP.host?' 👑':'')+(roleOf(u)?' · '+roleOf(u):''),false); }
 }
 function nameTag(x,y,t,mine){ ctx.font='400 22px "Do Hyeon","Gowun Dodum",sans-serif'; const w=ctx.measureText(t).width+16; ctx.fillStyle=mine?'#b8402f':'rgba(43,40,51,.78)'; rr(x-w/2,y-14,w,28,8); ctx.fill(); ctx.fillStyle='#fff8ea'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(t,x,y+1); }
 function lerpNet(dt){
@@ -1213,6 +1230,8 @@ function assignRoles(uids){
   const A=bestRoles(list,null), B=bestRoles(list,A); const out={};
   list.forEach((m,i)=>out[m.u]=[A[i],B[i],0]); return out;
 }
+function slotOf(u){ if(!MP.att) return 0; const i=onlineMembers().findIndex(([v])=>v===u); return Math.max(0,Math.min(5,i)); }
+function mySlot(){ if(!MP.att) return 0; const i=onlineMembers().findIndex(([u])=>u===NET.uid); return Math.max(0,Math.min(5,i)); }
 function roleOf(u,ri){ const r=(MP.roles||{})[u]; if(!r) return null; const k=ri==null?S.ri:ri; return r[2]<=k ? r[k%2] : null; }
 const myRole=()=>roleOf(NET.uid);
 function holders(role){ return onlineMembers().filter(([u])=>roleOf(u)===role).map(([u,m])=>m.n); }
@@ -1360,12 +1379,13 @@ function npcScene(k){
   R.npc = {who:n.who, key:npcKey(n.who), x:1990, y:P.y, st:'run', t:0, v:0, cb:()=>showBubble(k)};
 }
 function showBubble(k){
+  R.npcK=k;
   const d = R.def, n = d.npc[k];
   ov.innerHTML = `<div id="dlg"><div id="bubble" class="card"><div class="nm">${n.who}</div><div class="tx" id="tx"></div><div class="ch" id="ch"></div><div class="hint" id="hint"></div></div></div>`;
   typeText($('#tx'), n.text, ()=>{
     $('#hint').textContent = isLeader()? '👑 조장인 내가 골라요.' : `👑 조장 ${leaderName()}이(가) 골라요.`;
     $('#ch').innerHTML = n.choices.map((c,i)=>`<button data-i="${i}">${['①','②','③','④'][i]} ${c}</button>`).join('');
-    document.querySelectorAll('#ch button').forEach(b=> b.onclick = ()=>{ audio(); if(!leaderOnly()) return; act({t:'npcAns',k,i:+b.dataset.i}); });
+    document.querySelectorAll('#ch button').forEach(b=> b.onclick = ()=>{ audio(); if(!leaderOnly()) return; document.querySelectorAll('#ch button').forEach(x=>x.disabled=true); act({t:'npcAns',k,i:+b.dataset.i}); });
   });
 }
 function react(k, i){
@@ -1560,7 +1580,7 @@ function endRoom(){
 }
 function sachoEntries(){ return S.log.filter(l=>l.scribe).map((l,i)=>({date:l.date,room:l.room,text:l.scribe,by:l.by})); }
 function scribeStep(r){
-  S.phase='scribe'; const mine=canDo('서기'); const who=holders('서기').length?holders('서기'):(vacantWho('서기')||[]);
+  S.phase='scribe'; const mine=canDo('서기'); r.scribeMine=mine; const who=holders('서기').length?holders('서기'):(vacantWho('서기')||[]);
   const l=S.log[S.log.length-1]; l.date=SACHO_DATE[r.i]||'';
   ov.innerHTML = `<div class="full shade"><div class="sc-wrap"><div class="sc-cap">${r.def.name}이(가) 무너졌다. ${mine?'서기인 내가 이 방의 일을 사초에 남겨요.':`서기 <b>${who.join('·')}</b>이(가) 붓을 들었다…`}</div>
     ${sachoBook(r.i, sachoEntries().concat([{date:l.date,room:r.def.name,text:'',live:true}]))}
@@ -1724,11 +1744,11 @@ function update(dt){
   if(R.shake>0) R.shake=Math.max(0,R.shake-dt);
   if(R.blink>0) R.blink=Math.max(0,R.blink-dt);
   R.blocks.forEach(b=>{ if(b.jit>0) b.jit=Math.max(0,b.jit-dt); }); if(R.say){ R.say.l-=dt; if(R.say.l<=0) R.say=null; }
-  if(R.step==='intro'){ R.it+=dt; if(R.it<.6){ R.door=R.it/.6; R.walk=false; if(!R.dsfx){ R.dsfx=1; tone(140,60,.45,'square',.08); } } else if(R.it<1.5){ R.door=1; P.x=14+96*((R.it-.6)/.9); R.walk=true; P.face=1; } else { R.door=1; R.walk=false; P.x=110; if(R.pend!=null){ const k=R.pend; R.pend=null; npcScene(k); } } }
+  if(R.step==='intro'){ R.it+=dt; if(R.it<.6){ R.door=R.it/.6; R.walk=false; if(!R.dsfx){ R.dsfx=1; tone(140,60,.45,'square',.08); } } else if(R.it<1.5){ R.door=1; P.x=14+(96+mySlot()*70)*((R.it-.6)/.9); R.walk=true; P.face=1; } else { R.door=1; R.walk=false; if(R.it-dt<1.5) P.x=110+mySlot()*70; if(R.pend!=null){ const k=R.pend; R.pend=null; npcScene(k); } } }
   { const n=R.npc;
     if(n){ n.t+=dt;
       if(n.st==='run'){ n.x-=1300*dt; if(Math.random()<.7) R.parts.push({x:n.x+50,y:n.y+16,vx:90+Math.random()*90,vy:-70-Math.random()*60,l:.45,c:'#efe2bc'});
-        if(n.x<=P.x+400){ n.st='skid'; n.t=0; n.v=900; sfx.screech(); R.shake=.35; floater(n.x,n.y-170,'끼이이익!!','#b8402f',64); } }
+        if(n.x<=110+Math.max(0,Math.min(5,onlineMembers().length)-1)*70+380){ n.st='skid'; n.t=0; n.v=900; sfx.screech(); R.shake=.35; floater(n.x,n.y-170,'끼이이익!!','#b8402f',64); } }
       else if(n.st==='skid'){ n.v=Math.max(0,n.v-1900*dt); n.x-=n.v*dt; for(let i=0;i<3;i++) R.parts.push({x:n.x+40,y:n.y+16,vx:60+Math.random()*160,vy:-90-Math.random()*90,l:.55,c:'#efe2bc'});
         if(n.v<=0&&n.t>.5){ n.st='stand'; const cb=n.cb; n.cb=null; cb&&cb(); } }
       else if(n.st==='leave'){ n.x+=1000*dt; if(n.x>2060) R.npc=null; } } }
@@ -1767,7 +1787,7 @@ function update(dt){
       }
       if(!MP.waiting && S.phase==='play' && Math.hypot(P.x-e.x,P.y-e.y)<30 && e.cd<=0){ e.cd=1.1; P.hp-=e.dmg; P.hurt=.3; sfx.hit(); stage.classList.remove('flash'); void stage.offsetWidth; stage.classList.add('flash'); }
     }
-    if(P.hp<=0){ P.hp=10; P.x=110; P.y=R.bands[0]+30; floater(P.x,P.y-30,'정신을 차렸다','#fff'); }
+    if(P.hp<=0){ P.hp=10; P.x=110+mySlot()*70; P.y=R.bands[0]+30; floater(P.x,P.y-30,'정신을 차렸다','#fff'); }
     if(isLeader()){
       R.sp1+=dt; if(R.sp1>7 && R.enemies.filter(e=>e.kind==='tae').length<3){ R.sp1=0; spawn('tae'); }
       if(R.def.soldiers){ R.sp2+=dt; if(R.sp2>16 && R.enemies.filter(e=>e.kind==='sol').length<2){ R.sp2=0; spawn('sol'); } }
@@ -1850,7 +1870,7 @@ function draw(){
   // player
   const mv=R.walk||(keys['a']||keys['d']||keys['w']||keys['s']||keys['arrowleft']||keys['arrowright']||keys['arrowup']||keys['arrowdown']); dspr((mv&&Math.floor(R.tick*6)%2)?'yu2':'yu1',P.x,P.y+20,4,P.face<0,P.hurt>0?.5:1);
   { const sw=keys[' ']&&(nearestBlock()||nearestRes()); const ang=sw?Math.sin(R.tick*22)*.9:-.4; ctx.save(); ctx.translate(P.x+P.face*34,P.y-2); ctx.rotate(ang*P.face); ctx.imageSmoothingEnabled=false; const tk=inv.ironPick?'ironPick':'pickaxe'; const im=IMG[tk+(P.face<0?'_L':'')]; ctx.drawImage(im,-im.width*1.5,-im.height*3,im.width*3,im.height*3); ctx.restore(); }
-  if(MP.att&&!MP.waiting) nameTag(P.x,P.y-58,MP.name+(isLeader()?' 👑':'')+(myRole()?' · '+myRole():''),true);
+  if(MP.att&&!MP.waiting) nameTag(P.x,P.y-58-(mySlot()%3)*28,MP.name+(isLeader()?' 👑':'')+(myRole()?' · '+myRole():''),true);
   if(P.swing>0){ ctx.strokeStyle='rgba(255,255,255,.85)'; ctx.lineWidth=6; ctx.beginPath(); const a=Math.atan2(P.fy,P.fx); ctx.arc(P.x,P.y,56,a-1,a+1); ctx.stroke(); }
   // NPC (달려와서 끼익 멈춤)
   if(R.npc){ const n=R.npc; let rot=0, bob=0, sc=5;
