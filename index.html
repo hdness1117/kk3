@@ -22,7 +22,7 @@ h1,h2,h3,.dh{font-family:var(--f-ui);font-weight:400;margin:0}
 #timer{font-family:var(--f-ui);font-size:36px;min-width:110px;text-align:center;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:0 14px}
 #timer.low{color:var(--red);animation:blink .6s infinite}
 @keyframes blink{50%{opacity:.4}}
-#hp{display:flex;gap:4px}
+#hp{display:flex;align-items:center;gap:8px}#hp .hpi{display:grid;grid-template-columns:repeat(8,auto);gap:2px 3px}#hp .hpl,#hp .hpr{font-family:var(--f-ui);font-size:20px;color:var(--mut)}#hp .hpr{background:var(--paper);border:2px solid var(--line);border-radius:10px;padding:0 8px;color:#b23a2e}#hp .hpr.used{color:#aaa;text-decoration:line-through}
 #inv{display:flex;gap:12px;font-size:21px}
 #inv span{background:#efe3c4;border-radius:10px;padding:4px 12px;display:flex;align-items:center;gap:6px}
 #hp img,#npc img{display:block}
@@ -211,6 +211,22 @@ input.nm{font:inherit;font-size:28px;padding:8px 14px;width:360px;border:2px sol
 .tform input::placeholder{color:#b8a888}.tform select:focus,.tform input:focus{border-color:var(--red)}
 .tgo{display:block;width:100%;margin:6px 0 0;font-size:36px;padding:12px 0}
 .rchip{display:inline-block;color:#fff8ea;font-family:var(--f-ui);font-weight:400;padding:2px 12px;border-radius:8px;font-size:.9em;vertical-align:1px}
+.brief{background:#fffaf0;border:4px solid #2b2833;box-shadow:8px 8px 0 #2b2833;padding:26px 40px 22px;min-width:1100px;max-width:1500px;color:#2b2833}
+.brief .bh{font-family:var(--f-ui);font-size:46px;text-align:center;margin-bottom:14px}
+.brief .bt{width:100%;border-collapse:collapse;font-size:24px}.brief .bt td{padding:10px 14px;border-top:2px dashed #d6c6a0;vertical-align:middle}
+.brief .bt tr.me{background:#f7e9c4}.brief .bn{font-family:var(--f-ui);font-size:30px;white-space:nowrap}.brief .bn small{font-size:20px;color:#b8402f}
+.brief .rchip{font-size:24px;white-space:nowrap}.brief .bd{color:#5a4a30;font-size:22px}.brief .bkeys{white-space:nowrap}
+.brief .bk{display:inline-block;margin:3px 10px 3px 0;font-size:20px}.brief kbd{font-family:var(--f-ui);background:#2b2833;color:#fffaf0;border-radius:8px;padding:2px 10px;font-size:20px}
+.brief .bv{margin-top:12px;font-size:22px;color:#5a4a30}.brief .bfoot{margin-top:14px;text-align:center;font-size:22px;color:#8a7a5a}
+.brief .bbar{height:10px;background:#e8dcc0;margin-top:12px;border-radius:6px;overflow:hidden}.brief .bbar i{display:block;height:100%;width:100%;background:#b8402f}
+.brief.solo{min-width:900px;text-align:center}.brief .bme .rchip{font-size:64px;padding:6px 30px}.brief .bd2{font-size:30px;margin:18px 0;color:#5a4a30}
+.brief .bkeys2 .bk{font-size:28px;margin:6px 16px}.brief .bkeys2 kbd{font-size:28px;padding:4px 16px}
+#memo{position:absolute;right:20px;bottom:84px;z-index:40;display:none;flex-direction:column;align-items:flex-end;gap:8px}
+#memo .mt{font-family:var(--f-ui);font-size:24px;background:#2f7d5b;color:#fff;border:3px solid #2b2833;box-shadow:4px 4px 0 #2b2833;padding:6px 18px;cursor:pointer}
+#memo .mp{display:none;width:560px;background:#fffaf0;border:3px solid #2b2833;box-shadow:5px 5px 0 #2b2833;padding:12px 14px}
+#memo.open .mp{display:block}#memo .mp textarea{width:100%;height:130px;font-family:var(--f-src);font-size:22px;border:2px solid #c9b88f;background:#fffdf6;padding:8px;resize:none}
+#memo .mp .mh{font-size:18px;color:#5a4a30;margin-bottom:6px}
+.sc-memo{max-width:1300px;margin:0 auto 10px;background:#fffaf0;border:2px dashed #2f7d5b;padding:8px 14px;font-size:22px;color:#2b2833;white-space:pre-wrap}
 .rolecard{position:absolute;left:50%;top:250px;transform:translateX(-50%);z-index:46;background:#fffaf0;border:4px solid #2b2833;box-shadow:6px 6px 0 #2b2833;padding:18px 30px;text-align:center;min-width:760px;transition:opacity .6s,transform .6s;pointer-events:none}
 .rolecard.out{opacity:0;transform:translate(-50%,-20px)}.rolecard .rt{font-family:var(--f-ui);font-size:44px}.rolecard .rd{font-size:26px;margin:6px 0 12px;color:#5a4a30}
 .rolecard .rteam{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;font-size:22px}.rolecard .rm .rchip{font-size:18px}
@@ -253,6 +269,7 @@ input.nm{font:inherit;font-size:28px;padding:8px 14px;width:360px;border:2px sol
   <canvas id="cv" width="1920" height="780"></canvas>
   <div id="toasts"></div>
   <div id="waitov"></div>
+  <div id="memo"><div class="mp"><div class="mh">📜 사초 메모 · 캔 사료에서 기억할 낱말을 적어 두세요 (방이 무너질 때 다시 보여요)</div><textarea id="memoTx" maxlength="120" placeholder="예) 낱말, 낱말…"></textarea></div><button class="mt" id="memoBtn">📜 사초 메모 (M)</button></div>
   <div id="bar"><span><b>이동</b> WASD / 방향키</span><span><b>캐기</b> 어절 옆에서 Space 꾹</span><span><b>공격</b> J / 클릭</span><span><b>제작대</b> 가까이 E</span><span><b>횃불 놓기</b> T</span><span id="tip" style="margin-left:auto;color:#b8402f"></span></div>
   <div id="ov"></div>
   <div id="fx"></div>
@@ -961,7 +978,8 @@ let inv = {wood:0,stone:0,iron:0,coal:0,sword:false,stonePick:false,ironPick:fal
 function setHud(){
   $('#hRoom').textContent = R ? `${R.def.id}. ${R.def.name}` : '국권의 집';
   $('#hSub').innerHTML = (R ? R.def.sub+' · ' : '') + (MP.base ? `${S.team} · 👑 ${leaderName()}` : '') + (R&&myRole()? ` · 나: ${roleChip(myRole())}` : '');
-  const hn=Math.max(0,Math.ceil(P.hp/2)); $('#hp').innerHTML = Array.from({length:5},(_,i)=>spImg(i<hn?'heart':'heart0',3)).join('');
+  { const th=R&&R.thp!=null?R.thp:TEAM_HP, hn=Math.max(0,Math.ceil(th/2)), key=hn+'|'+(R?R.downs||0:0);
+    if($('#hp').dataset.k!==key){ $('#hp').dataset.k=key; $('#hp').innerHTML = `<span class="hpl">모둠</span><span class="hpi">${Array.from({length:15},(_,i)=>spImg(i<hn?'heart':'heart0',2)).join('')}</span><span class="hpr${R&&R.downs?' used':''}">부활 ${R&&R.downs?0:1}</span>`; } }
   const t = [];
   t.push(`${spImg('stick',2)} ${inv.wood} &nbsp;${spImg('pebble',3)} ${inv.stone} &nbsp;${spImg('coal',2)} ${inv.coal} &nbsp;${spImg('iron',3)} ${inv.iron}`);
   const tools = [];
@@ -1112,15 +1130,15 @@ function act(ev){ if(!MP.att) return; ev.u=NET.uid; if(ev.ri==null) ev.ri=R?R.i:
 function leaderOnly(){ if(isLeader()) return true; toast(`조장 <b>${leaderName()}</b>이(가) 고를 수 있어요.`,true); return false; }
 
 /* ---------- 받은 사건을 순서대로 적용 ---------- */
-const ROOM_EV=new Set(['mine','res','regrow','craft','torch','drop','timeout']);
+const ROOM_EV=new Set(['mine','res','regrow','craft','torch','drop','timeout','hurt']);
 const BT_PHASES=new Set(['hush','trial']);
 function evStale(ev){
   const past = ev.ri!=null && ev.ri < S.ri, here = R && R.i===ev.ri;
   if(ROOM_EV.has(ev.t)) return past;
   switch(ev.t){
     case 'enter': return S.entered && S.entered.has(ev.ri);
-    case 'npcAns': return past || (here && ((R.npcAnswered??-1)>=ev.k || R.step==='mining'));
-    case 'npcNext': return past || (here && ((R.npcDone??-1)>=ev.k || R.step==='mining'));
+    case 'npcAns': return past || (here && ((R.npcAnswered??-1)>=ev.k || R.step==='mining' || R.step==='brief'));
+    case 'npcNext': return past || (here && ((R.npcDone??-1)>=ev.k || R.step==='mining' || R.step==='brief'));
     case 'bt': return past || (here && ['silence','collapse','scribe','scribed','carry'].includes(S.phase));
     case 'spDone': return past || (here && R.spDoneApplied);
     case 'log': return S.logged && S.logged.has(ev.ri);
@@ -1160,6 +1178,7 @@ function applyEv(ev){
     case 'drop': inv[ev.it]+=ev.n; if(R) floater(ev.x,ev.y-20,`+${ev.n} ${{wood:'나무',stone:'돌',iron:'철'}[ev.it]}`,'#ffe9a8'); setHud(); if(S.phase==='craft') drawCraft(); break;
     case 'timeout': if(R.step==='mining'){ R.time=0; R.timedOut=true; R.step='timeout'; ov.innerHTML=''; S.phase='collapse'; collapse(true); } break;
     case 'spDone': R.spDoneApplied=true; finishSpecial(); break;
+    case 'hurt': applyHurt(ev); break;
     case 'bt': if(!BT) break; if(ev.a==='go'){ if($('#btIntro')&&$('#btIntro').hidden) break; btGo(); } else if(ev.a==='judge') btJudge(ev.v); else if(ev.a==='throw') btThrow(ev.v); else if(ev.a==='next') btNext(); break;
     case 'carry': (S.carried=S.carried||new Set()).add(ev.ri); applyCarry(ev.pick); break;
     case 'log': (S.logged=S.logged||new Set()).add(ev.ri); applyLog(ev); break;
@@ -1204,7 +1223,10 @@ function lerpNet(dt){
 
 /* ---------- 역할 ---------- */
 const ROLES=['채굴꾼','대장장이','감시병','변론가','서기'];
-const ROLE_DESC={'채굴꾼':'질문의 답이 되는 사료 어절을 캐요','대장장이':'나무·돌·석탄·철을 캐서 제작대(E)에서 칼·곡괭이·횃불을 만들어요','감시병':'해태와 병사를 공격(J)하고 횃불(T)을 놓아요','변론가':'논쟁 배틀에서 답을 골라요','서기':'방이 무너지면 이 방에서 일어난 일을 실록처럼 한 줄로 남겨요'};
+const TEAM_HP=30; // 반 칸 단위 · 모둠 하트 15개
+const BRIEF_MS=15000, BRIEF_TABLE=9000; // 채굴 전 역할 안내: 전체 표 9초 → 내 역할 6초
+const ROLE_KEYS={'채굴꾼':[['Space 꾹','의뢰의 답 어절 캐기']],'대장장이':[['Space 꾹','초록 띠 재료 캐기'],['E','제작대 열기']],'감시병':[['J · 클릭','해태·병사 공격'],['T','횃불 놓기']],'변론가':[['Space 꾹','의뢰의 답 어절 캐기'],['클릭','논쟁 배틀 답 고르기']],'서기':[['Space 꾹','초록 띠 재료 캐기'],['M','사초 메모 열기']]};
+const ROLE_DESC={'채굴꾼':'질문의 답이 되는 사료 어절을 캐요','대장장이':'나무·돌·석탄·철을 캐서 제작대(E)에서 칼·곡괭이·횃불을 만들어요','감시병':'해태와 병사를 공격(J)하고 횃불(T)을 놓아요','변론가':'채굴꾼과 함께 사료에서 답을 캐고, 논쟁 배틀에서 답을 골라요','서기':'재료를 캐며 본 것을 메모해 두었다가, 방이 무너지면 실록처럼 한 줄로 남겨요'};
 const ROLE_COLOR={'채굴꾼':'#b8402f','대장장이':'#8a5a2b','감시병':'#2f5d7d','변론가':'#6b3fa0','서기':'#2f7d5b'};
 const SPEAK=r=>r==='변론가'||r==='서기';
 function levelOf(name){ if(MP.cls==='99'||!ROSTER) return '상'; const r=ROSTER.find(x=>normName(x[0])===normName(name||'')); return r?r[2]:'하'; }
@@ -1253,11 +1275,18 @@ function hostFillRoles(){
   });
 }
 function roleChip(r){ return r?`<span class="rchip" style="background:${ROLE_COLOR[r]}">${r}</span>`:''; }
-function showRoleIntro(){
-  const r=myRole(); if(!r||!MP.att) return;
-  const team=onlineMembers().map(([u,m])=>`<span class="rm">${m.n} ${roleChip(roleOf(u))}</span>`).join('');
-  const el=document.createElement('div'); el.className='rolecard'; el.innerHTML=`<div class="rt">이번 방에서 나는 ${roleChip(r)}</div><div class="rd">${ROLE_DESC[r]}</div><div class="rteam">${team}</div>`;
-  $('#stage').appendChild(el); setTimeout(()=>el.classList.add('out'),FAST?50:5200); setTimeout(()=>el.remove(),FAST?400:6000);
+function showBrief(a){
+  if(!MP.att||!R) return; const r0=R;
+  const keyH=r=>(ROLE_KEYS[r]||[]).map(([k,d])=>`<span class="bk"><kbd>${k}</kbd> ${d}</span>`).join('');
+  const table=()=>{ const ms=onlineMembers(); const held=new Set(ms.map(([u])=>roleOf(u)));
+    const rows=ms.map(([u,m])=>{ const r=roleOf(u); return `<tr class="${u===NET.uid?'me':''}"><td class="bn">${u===MP.host?'👑 ':''}${m.n}${u===NET.uid?' <small>(나)</small>':''}</td><td>${roleChip(r)}</td><td class="bd">${r?ROLE_DESC[r]:''}</td><td class="bkeys">${keyH(r)}</td></tr>`; }).join('');
+    const vac=ROLES.filter(r=>!held.has(r)).map(r=>`${roleChip(r)} ${SPEAK(r)&&vacantWho(r)?vacantWho(r).join('·'):'누구나'} 대신`).join(' &nbsp; ');
+    return `<div class="brief"><div class="bh">이번 방 우리 모둠 역할</div><table class="bt">${rows}</table>${vac?`<div class="bv">빈 역할 → ${vac}</div>`:''}<div class="bfoot">이동은 모두 WASD · 방향키</div><div class="bbar"><i id="bbar"></i></div></div>`; };
+  const mine=()=>{ const r=myRole()||''; return `<div class="brief solo"><div class="bh">이번 방에서 나는</div><div class="bme">${roleChip(r)||'누구나'}</div><div class="bd2">${r?ROLE_DESC[r]:''}</div><div class="bkeys2">${keyH(r)}</div><div class="bfoot">곧 사료가 나타나요!</div><div class="bbar"><i id="bbar"></i></div></div>`; };
+  const bar=(from,to)=>{ const b=$('#bbar'); if(!b) return; const p=Math.max(0,Math.min(1,(NET.now()-from)/(to-from))); b.style.transition='none'; b.style.width=(100-p*100)+'%'; void b.offsetWidth; b.style.transition=`width ${Math.max(0,to-NET.now())}ms linear`; b.style.width='0%'; };
+  const t1=a+BRIEF_TABLE, t2=a+BRIEF_MS;
+  if(NET.now()<t1){ ov.innerHTML=`<div class="full shade" id="briefov">${table()}</div>`; bar(a,t1); }
+  setTimeout(()=>{ if(R!==r0||R.step!=='brief') return; ov.innerHTML=`<div class="full shade" id="briefov">${mine()}</div>`; bar(t1,t2); }, Math.max(0,t1-NET.now()));
 }
 
 /* ---------- 사초 (실록 모양) ---------- */
@@ -1362,7 +1391,7 @@ function startRoom(i){
   inv = {wood:0,stone:0,iron:0,coal:0,sword:false,stonePick:false,ironPick:false,torch:0};
   S.carry.forEach(c=>{ if(c.k==='torch') inv.torch += c.n||1; else if(['wood','stone','iron','coal'].includes(c.k)) inv[c.k]+=c.n||1; else inv[c.k]=true; });
   R.res=res;
-  P.x=14; P.y=bands[0]+30; R.camY=0; R.step='intro'; R.it=FAST?2:0; R.eid=0; R.pend=0; R.npc=null; R.showSrc=false; R.blink=0; P.hp=10; P.cd=0; P.swing=0;
+  P.x=14; P.y=bands[0]+30; R.camY=0; R.step='intro'; R.it=FAST?2:0; R.eid=0; R.pend=0; R.npc=null; R.showSrc=false; R.blink=0; R.thp=TEAM_HP; R.downs=0; R.reviveAt=0; R.memo=memoLoad(i); P.cd=0; P.swing=0;
   def.sents.forEach((s,si)=>{ s.qs.forEach(q=>{ q.done=false; q.shown=''; q.hit=[]; }); });
   def.sents.forEach((s,si)=>{ s.qs.forEach(q=>{ const r=computeTargets(si,q); q.tg=r.tg; q.alts=r.alts; q.need=r.need; }); });
   R.special = false; R.spLock=false; R.say=null; $('#qcard').innerHTML='';
@@ -1407,7 +1436,14 @@ function typeText(el, text, done){
   if(FAST) finish();
 }
 function beginMining(at){
-  ov.innerHTML=''; S.phase='play'; R.step='mining'; R.t0=at||NET.now(); if(!MP.waiting) showRoleIntro(); if(R.npc) R.npc.st='leave'; R.showSrc=true; R.blink=1.6; sfx.ok();
+  const a=at||NET.now(), solo=!MP.att||MP.waiting;
+  ov.innerHTML=''; S.phase='brief'; R.step='brief'; R.t0=a+(solo?0:BRIEF_MS); R.time=420; if(R.npc) R.npc.st='leave';
+  if(!solo && NET.now()<R.t0-300) showBrief(a);
+  if(NET.now()>=R.t0) startMining();
+}
+function startMining(){
+  if(!R||R.step!=='brief') return;
+  if($('#briefov')) ov.innerHTML=''; S.phase='play'; R.step='mining'; R.showSrc=true; R.blink=FAST?0:1.6; if(!FAST) sfx.ok();
   R.tmr = 0;
   // opening enemies
   if(isLeader()){ spawn('tae'); spawn('tae'); if(R.def.soldiers) spawn('sol'); }
@@ -1549,6 +1585,32 @@ function silence(){
   setTimeout(()=>collapse(false), D(5000));
 }
 
+/* ---------- 모둠 하트 ---------- */
+function applyHurt(ev){
+  if(!R||R.step!=='mining'||R.over) return;
+  if(ev.at && ev.at<R.reviveAt+3000) return;
+  R.thp=Math.max(0,R.thp-(ev.d||1));
+  if(ev.u!==NET.uid && !FAST){ const p=(MP.others||{})[ev.u]||null; if(p&&p.x!=null) floater(p.x,p.y-40,'-♥','#ff6b5b'); }
+  setHud(); if(R.thp>0) return;
+  R.downs=(R.downs||0)+1;
+  if(R.downs>=2){ R.failed=true; R.time=0; R.timedOut=true; R.step='timeout'; ov.innerHTML=''; S.phase='collapse'; collapse(true); $('#tip').textContent='모둠이 모두 쓰러졌다…'; return; }
+  R.thp=TEAM_HP; R.reviveAt=ev.at||NET.now(); R.enemies=[]; P.x=110+mySlot()*70; P.y=R.bands[0]+30; P.stun=0; setHud();
+  if(!FAST){ sfx.hit(); const el=document.createElement('div'); el.className='rolecard'; el.style.minWidth='1150px'; el.innerHTML=`<div class="rt">모둠 하트가 다 떨어졌다!</div><div class="rd">모두 처음 자리에서 다시 일어선다. 하트 15개 회복 · <b style="color:#b23a2e">한 번 더 다 떨어지면 방이 무너져요</b></div>`; $('#stage').appendChild(el); setTimeout(()=>el.classList.add('out'),3200); setTimeout(()=>el.remove(),4000); }
+}
+/* ---------- 서기 메모 ---------- */
+const memoKey=ri=>`kk3memo_${MP.base||''}_${MP.att||''}_${ri}`;
+function memoLoad(ri){ try{ return sessionStorage.getItem(memoKey(ri))||''; }catch(e){ return ''; } }
+function memoSave(){ if(!R) return; try{ sessionStorage.setItem(memoKey(R.i),R.memo||''); }catch(e){} }
+function memoOn(){ return !!R && (S.phase==='play'||S.phase==='craft') && !MP.waiting && (MP.att ? canDo('서기') : true); }
+function memoUi(){ const m=$('#memo'); const on=memoOn(); m.style.display=on?'flex':'none'; if(!on){ m.classList.remove('open'); if(document.activeElement===$('#memoTx')) $('#memoTx').blur(); return; } if(m.dataset.ri!==String(R.i)){ m.dataset.ri=R.i; $('#memoTx').value=R.memo||''; } }
+function memoToggle(){ const m=$('#memo'); if(!memoOn()) return; const op=!m.classList.contains('open'); m.classList.toggle('open',op); if(op){ for(const x in keys) keys[x]=false; setTimeout(()=>$('#memoTx').focus(),30); } else $('#memoTx').blur(); }
+$('#memoBtn').onclick=memoToggle;
+$('#memoTx').oninput=()=>{ if(R){ R.memo=$('#memoTx').value; memoSave(); } };
+$('#memoTx').onkeydown=e=>{ e.stopPropagation(); if(e.key==='Escape'){ memoToggle(); } };
+function blkCan(){ return !MP.att||myRole()==='변론가'||canDo('채굴꾼'); }
+function blkOk(){ if(blkCan()) return true; const now=performance.now(); if(now-denyT>1400){ denyT=now; const h=holders('채굴꾼').concat(holders('변론가')); toast(`사료는 <b>채굴꾼·변론가</b> ${h.join('·')}이(가) 캐요.`,true); } return false; }
+function resOk(){ if(!MP.att||myRole()==='서기'||canDo('대장장이')) return true; const now=performance.now(); if(now-denyT>1400){ denyT=now; const h=holders('대장장이').concat(holders('서기')); toast(`재료는 <b>대장장이·서기</b> ${h.join('·')}이(가) 캐요.`,true); } return false; }
+
 /* ---------- collapse ---------- */
 function collapse(timeout){
   if(R.over) return; R.over=true; S.phase='collapse'; const d=R.def.collapse;
@@ -1569,7 +1631,7 @@ function collapse(timeout){
 function endRoom(){
   const r = R; S.dead.push(r.i);
   const minedN = r.blocks.filter(b=>b.mined).length;
-  S.log.push({room:r.def.name, mined:minedN, total:r.blocks.length, qOk:r.qOk, qTot:r.qTot, objections:r.objections, wrong:r.wrong, timeout: !!r.timedOut});
+  S.log.push({room:r.def.name, mined:minedN, total:r.blocks.length, qOk:r.qOk, qTot:r.qTot, objections:r.objections, wrong:r.wrong, timeout: !!r.timedOut, failed: !!r.failed});
   // 가져갈 재료·도구 2개 고르기
   const c=[]; if(inv.ironPick) c.push({k:'ironPick',label:'철 곡괭이'}); if(inv.stonePick) c.push({k:'stonePick',label:'돌 곡괭이'}); if(inv.sword) c.push({k:'sword',label:'칼'}); if(inv.torch>0) c.push({k:'torch',n:inv.torch,label:`횃불 ${inv.torch}개`});
   [['wood','나무'],['stone','돌'],['coal','석탄'],['iron','철']].forEach(([k,n])=>{ if(inv[k]>0) c.push({k,n:inv[k],label:`${n} ${inv[k]}`}); });
@@ -1584,6 +1646,7 @@ function scribeStep(r){
   const l=S.log[S.log.length-1]; l.date=SACHO_DATE[r.i]||'';
   ov.innerHTML = `<div class="full shade"><div class="sc-wrap"><div class="sc-cap">${r.def.name}이(가) 무너졌다. ${mine?'서기인 내가 이 방의 일을 사초에 남겨요.':`서기 <b>${who.join('·')}</b>이(가) 붓을 들었다…`}</div>
     ${sachoBook(r.i, sachoEntries().concat([{date:l.date,room:r.def.name,text:'',live:true}]))}
+    ${mine&&r.memo?`<div class="sc-memo">📜 내 메모: ${String(r.memo).replace(/[<>&]/g,'')}</div>`:''}
     ${mine?`<div class="sc-input"><input id="scTx" maxlength="40" placeholder="예) ○○이 ~하였다." autocomplete="off"><button class="ok" id="scGo" style="font-size:30px;padding:10px 30px" disabled>사초에 남기기</button></div>`:''}</div></div>`;
   if(mine){ const tx=$('#scTx'); tx.oninput=()=>{ $('#scLive').textContent=tx.value; $('#scGo').disabled=tx.value.trim().length<5; }; tx.onkeydown=e=>{ if(e.key==='Enter'&&!$('#scGo').disabled) $('#scGo').click(); e.stopPropagation(); };
     $('#scGo').onclick=()=>{ if(!roleOnly('서기')) return; $('#scGo').disabled=true; tx.disabled=true; act({t:'log',ri:r.i,text:tx.value.trim().slice(0,40)}); }; if(!FAST) setTimeout(()=>tx.focus(),900); }
@@ -1612,7 +1675,7 @@ function applyCarry(pick){ const c=R.carryOpts, next=R.carryNext; S.carry=pick.m
 function ending(){
   S.phase='end'; R=null; $('#sentlist').innerHTML=''; $('#qcard').innerHTML=''; $('#tip').textContent='';
   const days = ['갑오','을미','병신','정유','을사'];
-  const lines = S.log.map((l,i)=>`<p><b>${l.room}</b> ${l.scribe?`「${l.scribe.replace(/[<>&]/g,'')}」 <span style="font-size:.75em;color:#9a8a6a">— 서기 ${l.by}</span>`:''}<br><span style="font-size:.75em;color:#9a8a6a">사료 ${l.mined}어절을 캐어 의뢰 ${l.qOk}/${l.qTot}을 풀었고, 논쟁에서 ${l.objections}번 밀렸으며, ${l.timeout?'시간이 다하여':'일을 마치자'} 방이 무너졌다.</span></p>`).join('');
+  const lines = S.log.map((l,i)=>`<p><b>${l.room}</b> ${l.scribe?`「${l.scribe.replace(/[<>&]/g,'')}」 <span style="font-size:.75em;color:#9a8a6a">— 서기 ${l.by}</span>`:''}<br><span style="font-size:.75em;color:#9a8a6a">사료 ${l.mined}어절을 캐어 의뢰 ${l.qOk}/${l.qTot}을 풀었고, 논쟁에서 ${l.objections}번 밀렸으며, ${l.failed?'모둠이 모두 쓰러져':l.timeout?'시간이 다하여':'일을 마치자'} 방이 무너졌다.</span></p>`).join('');
   ov.innerHTML = `<div class="full" style="background:#0a0806;overflow:auto;padding:30px;justify-content:flex-start;box-sizing:border-box"><h1 style="font-size:60px;color:#c45a44">국권의 집이 무너졌다</h1>
     <div class="vid">(여기에 붕괴 영상 1분 삽입)</div>
     <div class="sc-cap" style="margin-top:6px">${S.team}의 사초</div>${sachoBook(4, S.log.map(l=>({date:l.date||'',room:l.room,text:l.scribe||'(기록이 남지 않았다)',by:l.by})))}
@@ -1637,7 +1700,7 @@ function move(e,dx,dy,h){ const s=e===P && !(R&&R.res&&R.res.some(r=>r.hp>0&&e.x
 const kn=e=>/^Key[A-Z]$/.test(e.code||'')?e.code.slice(3).toLowerCase():(e.code==='Space'?' ':e.key.toLowerCase());
 addEventListener('blur',()=>{ for(const x in keys) keys[x]=false; });
 addEventListener('keydown',e=>{
-  if(document.activeElement && document.activeElement.tagName==='INPUT') return;
+  if(document.activeElement && ['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) return;
   const k=kn(e); keys[k]=true;
   if([' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k)) e.preventDefault();
   if(k==='enter' && S.phase==='play' && $('#ans')){ e.preventDefault(); $('#ans').focus(); return; }
@@ -1646,6 +1709,7 @@ addEventListener('keydown',e=>{
     if(k==='j' && roleOnly('감시병')) attack();
     if(k==='e' && roleOnly('대장장이')) toggleCraft();
     if(k==='t' && roleOnly('감시병')) placeTorch();
+    if(k==='m' && memoOn()) memoToggle();
     if(DEBUG && k==='k' && roleOnly('채굴꾼')){ const si=curSi(); const q=si>=0&&activeQ(si); if(q&&!q.special) q.alts[0].forEach(b=>{ if(!b.gone&&!b.pending){ b.pending=performance.now(); act({t:'mine',b:R.blocks.indexOf(b)}); } }); }
   }
 });
@@ -1753,6 +1817,7 @@ function update(dt){
         if(n.v<=0&&n.t>.5){ n.st='stand'; const cb=n.cb; n.cb=null; cb&&cb(); } }
       else if(n.st==='leave'){ n.x+=1000*dt; if(n.x>2060) R.npc=null; } } }
   const sim = R.step==='mining' && (S.phase==='play'||S.phase==='craft');
+  if(R.step==='brief' && NET.now()>=R.t0) startMining();
   if(R.step==='mining' && R.t0){ R.time=Math.max(0,420-(NET.now()-R.t0)/1000); }
   if(sim && isLeader()){
     if(R.time<=0 && !R.toSent){ R.toSent=true; act({t:'timeout'}); }
@@ -1767,8 +1832,8 @@ function update(dt){
     P.cd=Math.max(0,P.cd-dt); P.swing=Math.max(0,P.swing-dt); P.hurt=Math.max(0,P.hurt-dt);
     // mining -> 사건 보내기
     const now=performance.now(); R.blocks.forEach(b=>{ if(b.pending&&now-b.pending>3000) b.pending=false; }); R.res.forEach(r=>{ if(r.pending&&now-r.pending>3000) r.pending=false; });
-    const nb = R.step==='mining' ? (nearestBlock()||nearestRes()) : null;
-    if(keys[' '] && nb && !(P.stun>0) && roleOnly(nb.type?'대장장이':'채굴꾼')){
+    const nb = R.step==='mining' ? (blkCan()?(nearestBlock()||nearestRes()):(nearestRes()||nearestBlock())) : null;
+    if(keys[' '] && nb && !(P.stun>0) && (nb.type?resOk():blkOk())){
       if(nb.type==='iron' && !(inv.stonePick||inv.ironPick)){ if(now-resMsgT>1500){ resMsgT=now; floater(nb.x+28,nb.y-14,'돌 곡괭이가 있어야 한다','#ffe27a'); } }
       else { const spd=nb.type?pickSpeed()*.5:pickSpeed(); if(mineTarget!==nb){ mineTarget=nb; mineT=0; } mineT+=dt; nb.prog = Math.min(1,mineT/spd);
         if(mineT>=spd){ nb.prog=0; mineTarget=null; mineT=0; if(nb.type){ const ri=R.res.indexOf(nb); if(nb.hp<=1) nb.pending=now; act({t:'res',r:ri}); } else { nb.pending=now; act({t:'mine',b:R.blocks.indexOf(nb)}); } } }
@@ -1785,9 +1850,8 @@ function update(dt){
         if(e.kind==='tae'){ for(const t of R.torches){ const tdd=Math.hypot(e.x-t.x,e.y-t.y); if(tdd<200){ const bx=(e.x-t.x)/(tdd||1), by=(e.y-t.y)/(tdd||1); mx=bx*e.sp*1.4*dt; my=by*e.sp*1.4*dt; } } }
         e.fl = mx<0?-1:1; move(e,mx,my,14);
       }
-      if(!MP.waiting && S.phase==='play' && Math.hypot(P.x-e.x,P.y-e.y)<30 && e.cd<=0){ e.cd=1.1; P.hp-=e.dmg; P.hurt=.3; sfx.hit(); stage.classList.remove('flash'); void stage.offsetWidth; stage.classList.add('flash'); }
+      if(!MP.waiting && S.phase==='play' && Math.hypot(P.x-e.x,P.y-e.y)<30 && e.cd<=0){ e.cd=1.1; if(NET.now()<R.reviveAt+3000) continue; P.hurt=.3; sfx.hit(); if(MP.att) act({t:'hurt',d:e.dmg}); else applyHurt({t:'hurt',d:e.dmg,u:NET.uid,at:NET.now()}); stage.classList.remove('flash'); void stage.offsetWidth; stage.classList.add('flash'); }
     }
-    if(P.hp<=0){ P.hp=10; P.x=110+mySlot()*70; P.y=R.bands[0]+30; floater(P.x,P.y-30,'정신을 차렸다','#fff'); }
     if(isLeader()){
       R.sp1+=dt; if(R.sp1>7 && R.enemies.filter(e=>e.kind==='tae').length<3){ R.sp1=0; spawn('tae'); }
       if(R.def.soldiers){ R.sp2+=dt; if(R.sp2>16 && R.enemies.filter(e=>e.kind==='sol').length<2){ R.sp2=0; spawn('sol'); } }
@@ -1843,7 +1907,7 @@ function draw(){
   // sentence row labels
   (vis?R.def.sents:[]).forEach((s,si)=>{ const on=(si===curSi()); ctx.fillStyle=on?'#b8402f':'#a39b8b'; ctx.fillRect(40,s.rowY+6,104,s.rowH-12); ctx.fillStyle='#fff8ea'; ctx.font='400 34px "Do Hyeon","Gowun Dodum",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText((si+1)+'번',92,s.rowY+s.rowH/2+1); });
   // blocks
-  const nb = S.phase==='play'? (nearestBlock()||nearestRes()):null;
+  const nb = S.phase==='play'? (blkCan()?(nearestBlock()||nearestRes()):(nearestRes()||nearestBlock())):null;
   for(const b of R.blocks){ if(b.gone||!vis) continue; const jx=b.jit>0?Math.sin(R.tick*90)*6:0; ctx.save(); ctx.translate(jx,0);
     const q=activeQ(b.si), off=!(b.si===curSi()&&q); ctx.fillStyle= b.miss?'#b7ad9d':off?'#d6d0c4':'#e8d6a8'; ctx.fillRect(b.x,b.y,b.bw,b.bh);
     if(b.miss){ ctx.strokeStyle='#7d7466'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(b.x+8,b.y+10); ctx.lineTo(b.x+b.bw/2,b.y+b.bh/2); ctx.lineTo(b.x+b.bw-10,b.y+b.bh-8); ctx.stroke(); }
@@ -1869,7 +1933,7 @@ function draw(){
   drawOthers();
   // player
   const mv=R.walk||(keys['a']||keys['d']||keys['w']||keys['s']||keys['arrowleft']||keys['arrowright']||keys['arrowup']||keys['arrowdown']); dspr((mv&&Math.floor(R.tick*6)%2)?'yu2':'yu1',P.x,P.y+20,4,P.face<0,P.hurt>0?.5:1);
-  { const sw=keys[' ']&&(nearestBlock()||nearestRes()); const ang=sw?Math.sin(R.tick*22)*.9:-.4; ctx.save(); ctx.translate(P.x+P.face*34,P.y-2); ctx.rotate(ang*P.face); ctx.imageSmoothingEnabled=false; const tk=inv.ironPick?'ironPick':'pickaxe'; const im=IMG[tk+(P.face<0?'_L':'')]; ctx.drawImage(im,-im.width*1.5,-im.height*3,im.width*3,im.height*3); ctx.restore(); }
+  { const sw=keys[' ']&&(blkCan()?(nearestBlock()||nearestRes()):(nearestRes()||nearestBlock())); const ang=sw?Math.sin(R.tick*22)*.9:-.4; ctx.save(); ctx.translate(P.x+P.face*34,P.y-2); ctx.rotate(ang*P.face); ctx.imageSmoothingEnabled=false; const tk=inv.ironPick?'ironPick':'pickaxe'; const im=IMG[tk+(P.face<0?'_L':'')]; ctx.drawImage(im,-im.width*1.5,-im.height*3,im.width*3,im.height*3); ctx.restore(); }
   if(MP.att&&!MP.waiting) nameTag(P.x,P.y-58-(mySlot()%3)*28,MP.name+(isLeader()?' 👑':'')+(myRole()?' · '+myRole():''),true);
   if(P.swing>0){ ctx.strokeStyle='rgba(255,255,255,.85)'; ctx.lineWidth=6; ctx.beginPath(); const a=Math.atan2(P.fy,P.fx); ctx.arc(P.x,P.y,56,a-1,a+1); ctx.stroke(); }
   // NPC (달려와서 끼익 멈춤)
@@ -1896,7 +1960,7 @@ function draw(){
 }
 function waitOv(){ const w=$('#waitov'); const on=MP.waiting && MP.att && !['title','lobby'].includes(S.phase); w.style.display=on?'flex':'none'; if(on) w.innerHTML=`친구들이 ${S.ri+1}번 방에 있어요.<br><span style="font-size:36px">다음 방부터 함께해요. 잠시 기다려 주세요.</span>`; }
 function rr(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
-function loop(t){ const dt=Math.min(.05,(t-last)/1000); last=t; try{ pumpQ(); }catch(e){ console.error(e); } try{ waitOv(); }catch(e){} try{ update(dt); }catch(e){ console.error(e); } try{ draw(); }catch(e){ console.error(e); } requestAnimationFrame(loop); }
+function loop(t){ const dt=Math.min(.05,(t-last)/1000); last=t; try{ pumpQ(); }catch(e){ console.error(e); } try{ waitOv(); }catch(e){} try{ memoUi(); }catch(e){} try{ update(dt); }catch(e){ console.error(e); } try{ draw(); }catch(e){ console.error(e); } requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 window.__G = {S,get R(){return R},P,get inv(){return inv}, startRoom, showHouse, mineAll:()=>0};
 (async()=>{ await loadRoster(); try{ const w=JSON.parse(sessionStorage.getItem('kk3who')||'null'); if(w&&w.name){ joinTeam(w.cls,w.team,w.name,w.L); return; } }catch(e){} showTitle(); })();
