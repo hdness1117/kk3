@@ -38,7 +38,7 @@ header h1{font-size:34px;color:var(--red)}
 .m b{font-weight:400;font-family:var(--f-ui);color:var(--mut);margin-left:4px}
 .m .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3aa86b;margin-right:5px;vertical-align:1px}.m.off .dot{background:#ccc}
 .sacho{background:#fbf3df;border:1px dashed #c9b88f;border-radius:10px;padding:6px 10px;font-size:17px}
-.sacho div{padding:2px 0}.sacho small{color:var(--mut)}
+.sacho div{padding:2px 0}.sacho.old{background:#f3efe6;border-color:#bfb49a}.sacho .oh{font-family:var(--f-ui);font-size:17px;color:#7a5a12;padding-bottom:4px}.sacho small{color:var(--mut)}
 .foot{display:flex;gap:8px;justify-content:flex-end;align-items:center}
 .foot small{color:var(--mut);margin-right:auto;font-size:15px}
 #pickScr{display:none;padding:60px 26px;text-align:center}#pickScr h2{font-size:44px;margin-bottom:28px}
@@ -108,17 +108,26 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 let CLS=new URLSearchParams(location.search).get('c')||'';
 let T={}; let subs=[];
 
-function newTeam(){ return {members:{},game:null,att:null,logUnsub:null,ev:[]}; }
+function newTeam(){ return {members:{},game:null,att:null,logUnsub:null,ev:[],hist:{}}; }
+/* 끝난 게임의 사초는 이 컴퓨터에 남겨 둠 (학생이 대기실로 가도 사라지지 않게) */
+const hKey=i=>`kk3t_${CLS}_${i}`;
+function hLoad(i){ try{ return JSON.parse(localStorage.getItem(hKey(i))||'{}'); }catch(e){ return {}; } }
+function hSave(i,t){ try{ const ks=Object.keys(t.hist).sort().slice(-5); const o={}; ks.forEach(k=>o[k]=t.hist[k]); t.hist=o; localStorage.setItem(hKey(i),JSON.stringify(o)); }catch(e){} }
+function hUpdate(i,t){ if(!t.att||!t.ev.length) return; const s=summarize(t); if(!Object.keys(s.logs).length) return;
+  const g=t.game||{}; const crew=Object.keys(g.crew||t.crew||{}); const names=crew.map(u=>t.members[u]&&t.members[u].n).filter(Boolean);
+  const h=t.hist[t.att]||{}; const v={at:h.at||Date.now(),logs:s.logs,end:s.end,names:names.length?names:(h.names||[])};
+  if(JSON.stringify(h)!==JSON.stringify(v)){ t.hist[t.att]=v; hSave(i,t); } }
 function pick(c){
   document.body.classList.remove('nopick'); CLS=c; subs.forEach(f=>f()); subs=[]; Object.values(T).forEach(t=>t.logUnsub&&t.logUnsub()); T={};
   const n=TEAMS[c]||8;
   for(let i=1;i<=n;i++){
-    const t=T[i]=newTeam(), base=`kk3/${c}/t${i}`;
+    const t=T[i]=newTeam(), base=`kk3/${c}/t${i}`; t.hist=hLoad(i);
     subs.push(NET.onValue(base+'/members',v=>{ t.members=v||{}; render(); }));
     subs.push(NET.onValue(base+'/game',g=>{
-      t.game=g; const att=g&&g.att;
-      if(att!==t.att){ t.logUnsub&&t.logUnsub(); t.logUnsub=null; t.att=att; t.ev=[];
-        if(att) t.logUnsub=NET.onChild(`${base}/a/${att}/log`,(k,ev)=>{ t.ev.push([k,ev]); soon(); }); }
+      t.game=g; if(g&&g.crew) t.crew=g.crew; const att=g&&g.att;
+      if(att && att!==t.att){ hUpdate(i,t); t.logUnsub&&t.logUnsub(); t.logUnsub=null; t.att=att; t.ev=[];
+        t.logUnsub=NET.onChild(`${base}/a/${att}/log`,(k,ev)=>{ t.ev.push([k,ev]); if(ev&&ev.t==='log') hUpdate(i,t); soon(); }); }
+      else if(!att && t.att){ hUpdate(i,t); }
       render(); }));
   }
   history.replaceState(null,'',location.pathname+'?'+new URLSearchParams({...(LOCAL&&/local=1/.test(location.search)?{local:1}:{}),c}));
@@ -160,6 +169,36 @@ function arm(key,btn,label,fn){
 function resetTeam(i){ const base=`kk3/${CLS}/t${i}`, t=T[i]; const att=t&&t.att;
   if(att) NET.remove(`${base}/a/${att}`); NET.remove(`${base}/game`); NET.remove(`${base}/a`); }
 let lastHTML='', soonT=0;
+const SACHO_DATE=['고종 31년 갑오','고종 31년 갑오','고종 32년 을미','고종 33년 병신','광무 9년 을사'];
+function maskName(n){ n=String(n||'').trim(); const a=[...n]; if(a.length<=1) return n; if(a.length===2) return a[0]+'*'; return a[0]+'*'.repeat(a.length-2)+a[a.length-1]; }
+/* 사초 한 벌 고르기: 지금 게임에 사초가 있으면 그것, 없으면 가장 최근 지난 게임 */
+function pickSacho(i){ const t=T[i]; const g=t.game;
+  if(g){ const s=summarize(t); if(Object.keys(s.logs).length){ const names=Object.keys(g.crew||{}).map(u=>t.members[u]&&t.members[u].n).filter(Boolean); return {logs:s.logs,names,end:s.end,at:Date.now()}; } }
+  const past=Object.entries(t.hist||{}).sort((a,b)=>b[1].at-a[1].at)[0]; return past?past[1]:null; }
+async function sachoImg(i){
+  const sc=pickSacho(i); if(!sc) return; const t=T[i];
+  const all=new Set([...(sc.names||[]),...Object.values(t.members||{}).map(m=>m&&m.n).filter(Boolean)]);
+  const hide=s=>{ let x=String(s||''); [...all].sort((a,b)=>b.length-a.length).forEach(n=>{ if(n&&n.length>=2) x=x.split(n).join(maskName(n)); }); return x; };
+  try{ await document.fonts.load('40px "Do Hyeon"'); await document.fonts.load('30px "Gowun Dodum"'); }catch(e){}
+  const W=1600, rows=[0,1,2,3,4], H=1100; const c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+  x.fillStyle='#f6ecd2'; x.fillRect(0,0,W,H);
+  x.strokeStyle='#b8402f'; x.lineWidth=6; x.strokeRect(40,40,W-80,H-80); x.lineWidth=2; x.strokeRect(54,54,W-108,H-108);
+  x.fillStyle='#b8402f'; x.font='64px "Do Hyeon"'; x.textBaseline='alphabetic'; x.fillText('國權之家 史草',100,150);
+  x.fillStyle='#3b3224'; x.font='40px "Do Hyeon"'; x.fillText(`국권의 집 · ${CLS==='99'?'교사 테스트':CLS+'반'} ${i}모둠 사초`,100,215);
+  x.fillStyle='#7d705a'; x.font='28px "Gowun Dodum"'; const who=(sc.names||[]).map(maskName).join(', ');
+  wrap(x,`쓴 사람들: ${who||'-'}`,100,262,W-200,36,2);
+  let y=330; const rh=(H-330-90)/5;
+  rows.forEach(k=>{ x.strokeStyle='#d6b98a'; x.lineWidth=2; x.beginPath(); x.moveTo(100,y); x.lineTo(W-100,y); x.stroke();
+    x.fillStyle='#b8402f'; x.font='30px "Do Hyeon"'; x.fillText(`${k+1}. ${ROOMS[k]||''}`,100,y+48);
+    x.fillStyle='#9a8a6a'; x.font='22px "Gowun Dodum"'; x.fillText(SACHO_DATE[k]||'',100,y+82);
+    const v=sc.logs[k]; x.fillStyle=v?'#2b2833':'#b5a888'; x.font='36px "Gowun Dodum"';
+    wrap(x, v?hide(v):(v===''?'(빈칸)':'(기록 없음)'), 420, y+56, W-520, 46, 2);
+    y+=rh; });
+  x.strokeStyle='#d6b98a'; x.beginPath(); x.moveTo(100,y); x.lineTo(W-100,y); x.stroke();
+  const a=document.createElement('a'); a.download=`국권의집_${CLS==='99'?'테스트':CLS+'반'}_${i}모둠_사초.png`;
+  c.toBlob(b=>{ a.href=URL.createObjectURL(b); document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); },'image/png');
+}
+function wrap(x,s,l,top,w,lh,max){ const ch=[...s]; let line='', n=0, y=top; for(const c of ch){ if(x.measureText(line+c).width>w && line){ x.fillText(line,l,y); y+=lh; line=c; if(++n>=max-1 && false) break; } else line+=c; } if(line) x.fillText(line,l,y); }
 function soon(){ if(soonT) return; soonT=setTimeout(()=>{ soonT=0; if(!document.querySelector('.arm')) render(); },250); }
 function render(force){
   if(!CLS) return;
@@ -169,6 +208,7 @@ function render(force){
     const mem=Object.entries(t.members||{}).filter(([u,m])=>m&&m.n);
     const on=mem.filter(([u,m])=>m.on); onl+=on.length;
     const g=t.game, s=g?summarize(t):null; if(g) playing++;
+    const past=Object.entries(t.hist||{}).filter(([a])=>!(g&&a===g.att)).sort((a,b)=>b[1].at-a[1].at)[0];
     let st='대기실', cls='', tm='', low=false;
     if(s){
       if(s.end){ st='모든 방 끝'; cls='done'; }
@@ -194,12 +234,14 @@ function render(force){
       ${hearts?`<div class="row">${hearts}</div>`:''}
       <div class="mem">${memH}</div>
       ${logs?`<div class="sacho">${logs}</div>`:''}
-      <div class="foot"><small>접속 ${on.length}명</small>${g?`<button class="btn warn" data-r="${i}">대기실로</button>`:''}</div>
+      ${past?`<div class="sacho old"><div class="oh">${past[1].end?'끝난 게임':'지난 게임'} 사초 · ${new Date(past[1].at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}${past[1].names&&past[1].names.length?' · '+esc(past[1].names.join(', ')):''}</div>${Object.entries(past[1].logs).sort((a,b)=>a[0]-b[0]).map(([k,v])=>`<div><small>${+k+1}. ${esc(ROOMS[k]||'')}</small> ${esc(v)||'<small>(빈칸)</small>'}</div>`).join('')}</div>`:''}
+      <div class="foot"><small>접속 ${on.length}명</small>${(logs||past)?`<button class="btn" data-img="${i}">사초 이미지 받기</button>`:''}${g?`<button class="btn warn" data-r="${i}">대기실로</button>`:''}</div>
     </div>`;
   }
   $('#sum').textContent=`접속 ${onl}명 · 진행 중 ${playing}모둠`;
   if(html===lastHTML && !force) return; lastHTML=html;
   $('#grid').innerHTML=html;
+  $('#grid').querySelectorAll('[data-img]').forEach(b=>b.onclick=()=>sachoImg(+b.dataset.img));
   $('#grid').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>arm('t'+b.dataset.r,b,'대기실로',()=>resetTeam(+b.dataset.r)));
 }
 $('#allReset').onclick=()=>{ const b=$('#allReset'); arm('all',b,'이 반 모두 대기실로',()=>{ for(let i=1;i<=(TEAMS[CLS]||8);i++) resetTeam(i); b.classList.remove('arm'); b.textContent='이 반 모두 대기실로'; }); };
