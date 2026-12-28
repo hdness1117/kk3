@@ -1651,8 +1651,13 @@ function scribeStep(r){
   if(mine){ const tx=$('#scTx'); tx.oninput=()=>{ $('#scLive').textContent=tx.value; $('#scGo').disabled=tx.value.trim().length<5; }; tx.onkeydown=e=>{ if(e.key==='Enter'&&!$('#scGo').disabled) $('#scGo').click(); e.stopPropagation(); };
     $('#scGo').onclick=()=>{ if(!roleOnly('서기')) return; $('#scGo').disabled=true; tx.disabled=true; act({t:'log',ri:r.i,text:tx.value.trim().slice(0,40)}); }; if(!FAST) setTimeout(()=>tx.focus(),900); }
 }
+/* 사초 보관함: 게임 기록과 따로 저장 — 새 게임·대기실로에도 지워지지 않음 */
+function sachoKeep(ev){ try{ if(!MP.att||!MP.base||ev.ri==null) return; const b=`${MP.base}/sacho/${MP.att}`;
+  const names=Object.keys((MP.game&&MP.game.crew)||{}).map(u=>MP.members[u]&&MP.members[u].n).filter(Boolean);
+  NET.update(b,{['r'+ev.ri]:{text:String(ev.text||'').slice(0,60),by:nameOf(ev.u)||'',at:ev.at||NET.now()},names:names.join(','),at:(MP.game&&MP.game.at)||ev.at||NET.now()}); }catch(e){} }
 function applyLog(ev){
   const l=S.log[S.log.length-1]; if(l){ l.scribe=ev.text; l.by=nameOf(ev.u); }
+  sachoKeep(ev);
   const c=R.carryOpts, next=R.carryNext; S.phase='scribed';
   const el=$('#scLive'); const txt=String(ev.text).replace(/[<>&]/g,'');
   if(el && !FAST){ el.innerHTML=''; el.parentElement.classList.remove('sc-live'); const ch=[...txt]; let i=0;
