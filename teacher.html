@@ -113,12 +113,28 @@ function newTeam(){ return {members:{},game:null,att:null,logUnsub:null,ev:[],hi
 const hKey=i=>`kk3t_${CLS}_${i}`;
 function hLoad(i){ try{ return JSON.parse(localStorage.getItem(hKey(i))||'{}'); }catch(e){ return {}; } }
 function hSave(i,t){ try{ const ks=Object.keys(t.hist).sort().slice(-5); const o={}; ks.forEach(k=>o[k]=t.hist[k]); t.hist=o; localStorage.setItem(hKey(i),JSON.stringify(o)); }catch(e){} }
+/* 학생들이 대기실로 간 뒤에도 서버에 남아 있는 진행 기록에서 사초를 다시 찾음 */
+function fetchArchive(i){ const t=T[i]; if(!t||t.arcUn) return; const base=`kk3/${CLS}/t${i}`, myCls=CLS;
+  t.arcUn=NET.onValue(`${base}/a`, v=>{ if(CLS!==myCls||T[i]!==t||!v) return;
+    let ch=false;
+    for(const [att,o] of Object.entries(v)){
+      if(t.game&&t.game.att===att) continue;
+      const evs=Object.entries((o&&o.log)||{}); if(!evs.length) continue;
+      const s=summarize({ev:evs}); if(!Object.keys(s.logs).length) continue;
+      const at=Math.max(...evs.map(([k,e])=>e&&e.at||0))||Date.now();
+      const us=[...new Set(evs.map(([k,e])=>e&&e.u).filter(Boolean))];
+      const names=us.map(u=>t.members[u]&&t.members[u].n).filter(Boolean);
+      const h=t.hist[att]||{}; const nv={at:h.at||at,logs:s.logs,end:s.end,names:names.length?names:(h.names||[]),us};
+      if(JSON.stringify(h)!==JSON.stringify(nv)){ t.hist[att]=nv; ch=true; }
+    }
+    if(ch){ hSave(i,t); render(true); } }); }
+function pastNames(t,h){ return (h.names&&h.names.length)?h.names:(h.us||[]).map(u=>t.members[u]&&t.members[u].n).filter(Boolean); }
 function hUpdate(i,t){ if(!t.att||!t.ev.length) return; const s=summarize(t); if(!Object.keys(s.logs).length) return;
   const g=t.game||{}; const crew=Object.keys(g.crew||t.crew||{}); const names=crew.map(u=>t.members[u]&&t.members[u].n).filter(Boolean);
   const h=t.hist[t.att]||{}; const v={at:h.at||Date.now(),logs:s.logs,end:s.end,names:names.length?names:(h.names||[])};
   if(JSON.stringify(h)!==JSON.stringify(v)){ t.hist[t.att]=v; hSave(i,t); } }
 function pick(c){
-  document.body.classList.remove('nopick'); CLS=c; subs.forEach(f=>f()); subs=[]; Object.values(T).forEach(t=>t.logUnsub&&t.logUnsub()); T={};
+  document.body.classList.remove('nopick'); CLS=c; subs.forEach(f=>f()); subs=[]; Object.values(T).forEach(t=>{ t.logUnsub&&t.logUnsub(); t.arcUn&&t.arcUn(); }); T={};
   const n=TEAMS[c]||8;
   for(let i=1;i<=n;i++){
     const t=T[i]=newTeam(), base=`kk3/${c}/t${i}`; t.hist=hLoad(i);
@@ -128,7 +144,10 @@ function pick(c){
       if(att && att!==t.att){ hUpdate(i,t); t.logUnsub&&t.logUnsub(); t.logUnsub=null; t.att=att; t.ev=[];
         t.logUnsub=NET.onChild(`${base}/a/${att}/log`,(k,ev)=>{ t.ev.push([k,ev]); if(ev&&ev.t==='log') hUpdate(i,t); soon(); }); }
       else if(!att && t.att){ hUpdate(i,t); }
+      if(!att) fetchArchive(i);
+      else if(t.arcUn){ t.arcUn(); t.arcUn=null; }
       render(); }));
+    fetchArchive(i);
   }
   history.replaceState(null,'',location.pathname+'?'+new URLSearchParams({...(LOCAL&&/local=1/.test(location.search)?{local:1}:{}),c}));
   drawChips(); render();
@@ -176,7 +195,7 @@ function pickSacho(i){ const t=T[i]; const g=t.game;
   if(g){ const s=summarize(t); if(Object.keys(s.logs).length){ const names=Object.keys(g.crew||{}).map(u=>t.members[u]&&t.members[u].n).filter(Boolean); return {logs:s.logs,names,end:s.end,at:Date.now()}; } }
   const past=Object.entries(t.hist||{}).sort((a,b)=>b[1].at-a[1].at)[0]; return past?past[1]:null; }
 async function sachoImg(i){
-  const sc=pickSacho(i); if(!sc) return; const t=T[i];
+  const sc=pickSacho(i); if(!sc) return; const t=T[i]; sc.names=pastNames(t,sc);
   const all=new Set([...(sc.names||[]),...Object.values(t.members||{}).map(m=>m&&m.n).filter(Boolean)]);
   const hide=s=>{ let x=String(s||''); [...all].sort((a,b)=>b.length-a.length).forEach(n=>{ if(n&&n.length>=2) x=x.split(n).join(maskName(n)); }); return x; };
   try{ await document.fonts.load('40px "Do Hyeon"'); await document.fonts.load('30px "Gowun Dodum"'); }catch(e){}
@@ -234,7 +253,7 @@ function render(force){
       ${hearts?`<div class="row">${hearts}</div>`:''}
       <div class="mem">${memH}</div>
       ${logs?`<div class="sacho">${logs}</div>`:''}
-      ${past?`<div class="sacho old"><div class="oh">${past[1].end?'끝난 게임':'지난 게임'} 사초 · ${new Date(past[1].at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}${past[1].names&&past[1].names.length?' · '+esc(past[1].names.join(', ')):''}</div>${Object.entries(past[1].logs).sort((a,b)=>a[0]-b[0]).map(([k,v])=>`<div><small>${+k+1}. ${esc(ROOMS[k]||'')}</small> ${esc(v)||'<small>(빈칸)</small>'}</div>`).join('')}</div>`:''}
+      ${past?`<div class="sacho old"><div class="oh">${past[1].end?'끝난 게임':'지난 게임'} 사초 · ${new Date(past[1].at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}${pastNames(t,past[1]).length?' · '+esc(pastNames(t,past[1]).join(', ')):''}</div>${Object.entries(past[1].logs).sort((a,b)=>a[0]-b[0]).map(([k,v])=>`<div><small>${+k+1}. ${esc(ROOMS[k]||'')}</small> ${esc(v)||'<small>(빈칸)</small>'}</div>`).join('')}</div>`:''}
       <div class="foot"><small>접속 ${on.length}명</small>${(logs||past)?`<button class="btn" data-img="${i}">사초 이미지 받기</button>`:''}${g?`<button class="btn warn" data-r="${i}">대기실로</button>`:''}</div>
     </div>`;
   }
